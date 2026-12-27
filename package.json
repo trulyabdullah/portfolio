@@ -1,0 +1,29 @@
+{
+  "name": "abdullah-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.15.0" },
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit && tsc --noEmit -p worker",
+    "build": "vite build",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "preview": "wrangler dev --local --port 8787",
+    "start": "npm run build && npm run db:local && npm run preview",
+    "test": "node --test tests/*.test.ts",
+    "pree2e": "npm run build && wrangler d1 migrations apply DB --local --persist-to .wrangler/test",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@fontsource-variable/geist": "6.0.0",
+    "@fontsource-variable/geist-mono": "6.0.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "wrangler": "4.177.0",
+    "zod": "4.6.6"
+  }
+}
