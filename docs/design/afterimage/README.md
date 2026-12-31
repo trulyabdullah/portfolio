@@ -1,30 +1,41 @@
-# Afterimage
+# Afterimage, third study
 
-A local study for Abdullah Ansari. Open [index.html](index.html) directly. This folder stands on its own, outside the portfolio’s routes and build inputs. Nothing here makes a network request beyond loading its own assets.
+A local title sequence for Abdullah Ansari. Open [index.html](index.html) directly. This folder stands on its own outside the portfolio’s routes and build inputs. It uses local assets only.
 
 ## Watch
 
-Play runs for 15.5 seconds. Pause, scroll in either direction or use the left and right arrows to step through the cuts. Space toggles playback when the page itself has focus. The lower left control advances the sequence and returns to the print from the last scene. Reduced motion uses a series of held compositions.
+On a fresh visit the cursors build the opening in eight seconds. The sequence waits on the finished print. Scroll or press Play for the remaining 20.6 seconds. Clicking the name repeats just the opening. Replay at the end plays both sections together.
 
-At the opening, select Print, Pencil or Exposure. Keys 1, 2 and 3 do the same. Compare the lid and the white shape under it. The crop stays fixed.
+Drag any letter in *yesterday* on the settled print. A pair of cursors grips it and pulls it back into register when released. On a phone, drag sideways to leave vertical scrolling free.
 
-- **Print** leads with the almost lost black ink and a narrow strip of sharp detail.
-- **Pencil** recovers another drawing of the same fragment, with the abandoned lines left in.
-- **Exposure** uses the first plate twice, shifting and softening the second impression along the line of flight.
-
-The initially misplaced period, the eye and the index on the ring give the red pointer specific targets. The title is live type. The cursors use sampled letter outlines and the actual projected coordinates of the rotating parts.
+Use the left and right arrows to step through held frames, including the opening. Escape skips the opening or pauses playback. Space toggles playback when the page has focus. Reduced motion starts on the finished print and uses held compositions. At the opening, keys 1, 2 and 3 select Print, Pencil and Exposure.
 
 ## Motion storyboard
 
-| Time in seconds | What to watch |
+| Opening | What to watch |
 | --- | --- |
-| 0–1.5 | The diagonal feather exposes a slip of the underdrawing. White arrows peel away from its edge. |
-| 1.5–3.5 | Six groups take the handles. The remaining arrows take the letter contours. The line straightens. One red pointer stays for the period. |
-| 3.5–6.0 | Nine spirals converge on the eye. The picture and navigation disappear completely. |
-| 6.0–6.5 | Black. If manual scrolling stops here, the cut completes in the direction of travel. |
-| 6.5–9.3 | A metal iris takes the place of the eyelid. The assembly separates along its tilted optical axis. |
-| 9.3–12.1 | The diaphragm, glass and focus ring seat at different times. The index overshoots. The last pointer comes back to correct it. |
-| 12.1–15.5 | A contour print appears through the aperture and spreads to the edges. The ring now controls the tide. |
+| 0–1.1 s | Two cursor teams lay down the capital A’s from opposite sides, one strip at a time. |
+| 1.1–2.4 s | The names fill out. One pointer pulls the second l out of the first. The two baselines straighten. |
+| 2.4–3.9 s | The type contracts into the byline. A red cursor carries the dot of the i to the future centre of the eye. |
+| 3.3–6.0 s | The dot becomes a registration mark. The tips of 1,152 cursors set the actual edges of the exposed ink. |
+| 5.0–8.0 s | One cursor types the first line. Others pull the italic letters into place. The red cursor sets the period last. |
+
+| After Play | What to watch |
+| --- | --- |
+| 0–2.0 s | Keep the n from “finished”, the o from “looked” and the t from “It”. Pull y, e and t out of “yesterday” and keep the period. |
+| 2.0–3.3 s | The swarm strips the print to pencil. A red cursor underlines *not yet.* In Pencil mode the same gesture uncovers ink. |
+| 3.3–5.5 s | The first plate returns. Each letter is lifted, compressed and drawn into the pupil. The period returns to the red point. |
+| 5.5–7.7 s | The mechanical iris is visible through the printed eyelids. Both share a centre and scale as the blades close. |
+| 7.7–10.0 s | Pull back and hold. Two cursors stretch a blue selection across the stationary lens. The red cursor closes on the rotation handle. |
+| 10.0–12.4 s | The red cursor turns the assembly. The selection separates into two planes. Smaller pointers hold the pins as the six parts move apart. |
+| 12.4–16.3 s | Hold the exploded view. Close the gap, release the selection and nudge the index into place. |
+| 16.3–20.6 s | The aperture opens on a contour print. The ring now controls the tide. |
+
+The blue handles are part of the choreography. Scrub the turn with the scroll wheel or the arrow keys. The final tide ring accepts direct input.
+
+## Materials
+
+Print uses the broken ink plate. Pencil shows a separate drawing of the same crop. Exposure shifts and softens a second impression along the line of flight. The name and headline use a procedural ink mask. The pencil and ink source files are unchanged from the first study.
 
 ## Terrain
 

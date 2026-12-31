@@ -1,5 +1,5 @@
 // A small optical assembly. All coordinates are in barrel radii.
-// The three coaxial parts share a camera, but each has its own travel and rotation.
+// The coaxial parts share a camera, but each has its own travel and rotation.
 const Optics = (() => {
   const tau=2*Math.PI;
   const clamp=t=>Math.max(0,Math.min(1,t));
@@ -60,7 +60,8 @@ const Optics = (() => {
   precision highp float;
   in vec3 n,world,object;
   flat in int kind;
-  uniform float opening,glow;
+  uniform float opening,glow,blink;
+  uniform vec2 centre,scale,resolution;
   uniform sampler2D marks;
   out vec4 color;
   const float tau=6.2831853;
@@ -88,6 +89,18 @@ const Optics = (() => {
     float r=length(p);
     float a=atan(p.y,p.x);
     float noise=hash(gl_FragCoord.xy)-.5;
+    // Eyelid edges are printed with the same dropout as the ink. The fully
+    // open position is outside the housing, so no mask survives the turn.
+    float coverage=1.;
+    if(blink<1.){
+      vec2 q=(gl_FragCoord.xy*2./resolution-1.-centre)/scale;
+      q.y-=q.x*(.136-.027*q.x)*(1.-blink);
+      float top=q.y>0.? .322 : .287;
+      vec2 gap=vec2(.998,top)+blink*vec2(.53,1.08);
+      float boundary=length(q/gap)+.2*noise*(1.-blink);
+      coverage=1.-smoothstep(.64+blink*.13,1.03,boundary);
+      if(coverage<.008) discard;
+    }
     vec3 N=normalize(n);
     vec3 V=normalize(vec3(0.,0.,7.)-world);
     vec3 L=normalize(vec3(-.55,.85,.63));
@@ -154,9 +167,16 @@ const Optics = (() => {
       v=.12+.16*diff+.46*spec+.25*wave+.24*glint+lathe;
       if(abs(cos(3.*a))<.05) v=.021;
       if(r<.736) v*=.48;
+    } else if(kind==9){ // champagne coating on the drive train
+      v=.20+.35*diff+.82*spec+.3*wave+.18*glint+lathe;
+      tint=vec3(1.,.86,.67);
+      v+=.06*sin(r*660.);
+    } else if(kind==10){ // phosphate-black lugs and etched grooves
+      v=.064+.143*diff+.32*spec+.15*wave+lathe+.045*cos(a*240.);
+      if(r>.788&&r<.802) v+=.16*band(cos(a*108.),.0,.52);
     } else {v+=lathe;}
     float grain=noise*(kind==7?.03:.046);
-    color=vec4(max(vec3(0.),(v*ao*tint+pigment+grain)*glow),alpha);
+    color=vec4(max(vec3(0.),(v*ao*tint+pigment+grain)*glow),alpha*coverage);
   }`;
 
   function shader(gl,kind,source) {
@@ -184,7 +204,7 @@ const Optics = (() => {
           if(j<count) indices.push(v,v+1,v+3,v,v+3,v+2);
         }
       }
-      return {offset:first*2,count:indices.length-first};
+      return {offset:first*4,count:indices.length-first};
     }
     const rear=turn([[.69,-.32],[.69,-.20,2],[.70,-.17,1],[.718,-.16,0],[.724,-.14,1],
       [.782,-.14,8],[.79,-.142,2],[.838,-.142,0],[.85,-.164,1],[.85,-.194,0],
@@ -199,15 +219,79 @@ const Optics = (() => {
       [.999,-.087,3],[.99,-.096,1],[.987,-.123,0],[.976,-.133,1],[.918,-.133,0]]);
     const focus=turn([[.76,-.05],[.76,.063,2],[.766,.08,0],[.78,.095,1],[.792,.095,0],
       [.798,.095,1],[.809,.089,2],[.817,.095,1],[.901,.095,4],[.91,.088,1],[.91,-.08,2],[.763,-.08,0]]);
+    // A second profile generator for the perforated cam and its 10 captive pins.
+    // It can turn short sectors as well as complete circles about a local axis.
+    function assembly(build) {
+      const first=indices.length;
+      function cut(profile,{x=0,y=0,from=0,length=tau,steps=120}={}){
+        for(let i=1;i<profile.length;i++){
+          const [a,b]=profile[i-1],[c,d,m]=profile[i];
+          const size=Math.hypot(c-a,d-b),nr=(b-d)/size,nz=(c-a)/size;
+          const start=vertices.length/7;
+          for(let j=0;j<=steps;j++){
+            const t=from+length*j/steps,cs=Math.cos(t),sn=Math.sin(t);
+            vertices.push(x+cs*a,y+sn*a,b,nr*cs,nr*sn,nz,m,x+cs*c,y+sn*c,d,nr*cs,nr*sn,nz,m);
+            const v=start+2*j;
+            if(j<steps)indices.push(v,v+1,v+3,v,v+3,v+2);
+          }
+        }
+      }
+      build(cut);
+      return {offset:first*4,count:indices.length-first};
+    }
+    const follower=assembly(cut=>{
+      // Blade pivots run in the open slots of the neighbouring collar.
+      for(let k=0;k<10;k++){
+        const a=k*tau/10;
+        cut([[0,-.053],[.012,-.053,2],[.016,-.051,1],[.03,-.051,9],[.035,-.055,1],
+          [.035,-.068,9],[.015,-.068,2],[.015,-.153,1],[.035,-.153,9],[.035,-.17,2]],
+          {x:.865*Math.cos(a),y:.865*Math.sin(a),steps:20});
+      }
+    });
+    const cam=assembly(cut=>{
+      cut([[.784,-.127],[.784,-.097,2],[.79,-.089,1],[.801,-.089,9],[.804,-.092,2],
+        [.808,-.089,1],[.837,-.089,9],[.841,-.094,1],[.841,-.127,2]]);
+      cut([[.89,-.127],[.89,-.096,2],[.895,-.089,1],[.925,-.089,9],[.929,-.095,1],
+        [.929,-.128,9],[.89,-.128,2]]);
+      for(let k=0;k<10;k++){
+        cut([[.835,-.127],[.835,-.09,9],[.896,-.09,9],[.896,-.127,2]],
+          {from:(k+.28)*tau/10,length:.44*tau/10,steps:13});
+      }
+      // Teeth stand proud of the ring and cast a broken silhouette.
+      for(let k=0;k<96;k++){
+        cut([[.927,-.124],[.927,-.095,9],[.951,-.095,9],[.956,-.1,1],[.956,-.124,9],[.927,-.124,2]],
+          {from:k*tau/96,length:.52*tau/96,steps:2});
+      }
+    });
+    const spring=assembly(cut=>{
+      cut([[.701,.054],[.701,.073,2],[.708,.078,1],[.721,.078,9],[.726,.073,1],
+        [.726,.052,2]],{from:.135,length:tau-.27,steps:220});
+      for(const t of [-.147,.147])cut([[.012,.056],[.012,.078,2],[.027,.078,1],[.031,.07,9],[.031,.056,2]],
+        {x:.71*Math.cos(t),y:.71*Math.sin(t),steps:18});
+    });
+    const carrier=assembly(cut=>{
+      // A three-lug bayonet with recessed sockets and a machined lip.
+      cut([[.728,.026],[.728,.083,2],[.733,.091,1],[.753,.091,10],[.758,.086,1],[.758,.027,2]]);
+      for(let k=0;k<3;k++){
+        const t=(k+.25)*tau/3;
+        cut([[.737,.051],[.737,.1,1],[.744,.11,1],[.819,.11,10],[.824,.103,1],[.824,.096,2]],
+          {from:t-.38,length:.76,steps:40});
+        for(let j=-1;j<=1;j++){
+          const a=t+.265*j;
+          cut([[0,.116],[.012,.116,2],[.016,.119,1],[.026,.119,9],[.029,.114,1],[.029,.086,2]],
+            {x:.78*Math.cos(a),y:.78*Math.sin(a),steps:18});
+        }
+      }
+    });
     const attr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,attr);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
     const ids=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ids);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);
     for(let i=0;i<3;i++){
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,i*12);
     }
-    return {rear,shutter,rim,glass,body,focus};
+    return {rear,shutter,rim,glass,body,focus,cam,follower,spring,carrier};
   }
 
   function hardware(canvas,gl) {
@@ -217,7 +301,7 @@ const Optics = (() => {
     gl.linkProgram(prog);
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
-    const u=Object.fromEntries('centre scale tilt roll spin travel opening glow'.split(' ').map(key=>[key,gl.getUniformLocation(prog,key)]));
+    const u=Object.fromEntries('centre scale tilt roll spin travel opening glow blink resolution'.split(' ').map(key=>[key,gl.getUniformLocation(prog,key)]));
     const parts=model(gl);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,engraving());gl.generateMipmap(gl.TEXTURE_2D);
@@ -226,7 +310,7 @@ const Optics = (() => {
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     function draw(part,offset,turn) {
       gl.uniform1f(u.travel,offset);gl.uniform1f(u.spin,turn);
-      gl.drawElements(gl.TRIANGLES,part.count,gl.UNSIGNED_SHORT,part.offset);
+      gl.drawElements(gl.TRIANGLES,part.count,gl.UNSIGNED_INT,part.offset);
     }
     return (view,pose)=>{
       const {w,h,dpr}=view;
@@ -241,10 +325,16 @@ const Optics = (() => {
       gl.uniform1f(u.tilt,tilt);gl.uniform1f(u.roll,roll);
       gl.uniform1f(u.opening,aperture);
       gl.uniform1f(u.glow,light);
-      draw(parts.rear,slideBack,.8*slideBack);
-      draw(parts.shutter,slideBack,.8*slideBack-aperture*.46);
-      draw(parts.rim,slideGlass,slideGlass*1.3);
-      draw(parts.body,slideBarrel,slideBarrel*1.8);
+      gl.uniform1f(u.blink,pose.blink);
+      gl.uniform2f(u.resolution,canvas.width,canvas.height);
+      draw(parts.rear,slideBack,pose.turnBack);
+      draw(parts.shutter,slideBack,pose.turnBack-aperture*.46);
+      draw(parts.follower,slideBack,pose.turnBack);
+      draw(parts.cam,pose.slideCam,pose.turnCam);
+      draw(parts.rim,slideGlass,pose.turnGlass);
+      draw(parts.spring,pose.slideSpring,pose.turnSpring);
+      draw(parts.carrier,pose.slideLock,pose.turnLock);
+      draw(parts.body,slideBarrel,pose.turnBarrel);
       draw(parts.focus,slideBarrel,angle+slideBarrel*2.5);
       draw(parts.glass,slideGlass,0);
     };
@@ -255,12 +345,17 @@ const Optics = (() => {
     const g=canvas.getContext('2d'),marks=engraving();
     return ({w,h,dpr},pose)=>{
       const {x,y,r,aperture,slideBarrel,slideBack,angle,tilt,light}=pose;
+      pose.orthographic=true;
       canvas.width=w*dpr;canvas.height=h*dpr;
       g.scale(dpr,dpr);g.globalAlpha=Math.min(light,1);
       g.translate(x,y);
+      if(pose.blink<1){
+        const b=pose.blink;
+        g.beginPath();g.ellipse(0,0,r*(.94+.6*b),r*(.31+b),-.13,0,tau);g.clip();
+      }
       function ring(shift,radius,inner,dial){
         g.save();
-        g.rotate(pose.roll);
+        g.rotate(-pose.roll);
         g.translate(-shift*r*Math.sin(tilt),0);g.scale(Math.cos(tilt),1);
         g.scale(radius,radius);
         const grad=g.createLinearGradient(-.8,-1,1,1);
@@ -284,14 +379,18 @@ const Optics = (() => {
           g.beginPath();g.arc(0,0,rad,0,tau);g.stroke();
         }
         if(dial){
-          g.fillStyle='#f03717';g.fillRect(-.008,-.992,.016,.065);
-          g.rotate(-angle);g.drawImage(marks,-1,-1,2,2);
+          g.save();g.rotate(-pose.turnBarrel);
+          g.fillStyle='#f03717';g.fillRect(-.008,-.992,.016,.065);g.restore();
+          g.rotate(-angle-slideBarrel*2.5);g.drawImage(marks,-1,-1,2,2);
         }
         g.restore();
       }
-      ring(slideBack,r*.86,aperture*.755);
-      ring(pose.slideGlass,r*.78,.85);
-      ring(slideBarrel,r,.76,true);
+      ring(slideBack-.051,r*.86,aperture*.755);
+      ring(pose.slideCam-.09,r*.942,.865);
+      ring(pose.slideGlass+.043,r*.78,.85);
+      ring(pose.slideSpring+.078,r*.72,.96);
+      ring(pose.slideLock+.119,r*.79,.942);
+      ring(slideBarrel+.113,r,.76,true);
     };
   }
   function init(canvas) {
@@ -300,23 +399,77 @@ const Optics = (() => {
     return hardware(canvas,gl);
   }
 
-  function pose(view,p,level) {
-    const swivel=1-ease(.565,.792,p), parting=ease(.425,.56,p);
-    const {w,h,x,y,r,mobile}=view;
-    const spread=mobile?1.15:1.55;
-    const close=ease(.45,.55,p);
+  function opticsAt(view,p,level) {
+    const {w,h,x,y,r,mobile,px,py,iw}=view;
     const open=ease(.765,.915,p);
+    const swivel=1-ease(.585,.792,p);
+    const zoom=1+4.45*ease(.225,.414,p);
+    const pan=ease(.244,.413,p);
+    const parting=ease(.433,.565,p);
+    const spread=mobile?1.22:1.61;
+    const front=spread*parting*(1-ease(.608,.75,p));
+    const back=-spread*parting*(1-ease(.56,.707,p));
+    const middle=spread*.075*parting*(1-ease(.556,.707,p));
+    const cam=-spread*.51*ease(.451,.575,p)*(1-ease(.576,.71,p));
+    const lock=spread*.57*ease(.448,.57,p)*(1-ease(.605,.733,p));
+    const spring=spread*.325*ease(.452,.58,p)*(1-ease(.594,.716,p));
+    const extract=ease(.39,.56,p);
+    const exploded=Math.min(w*(mobile?.312:.21),h*.349);
+    const exitR=mobile?w*.89:h*.918;
+    const irisR=mix(.059*iw*zoom,exitR,ease(.313,.417,p));
+    const travel=mix(irisR,exploded,extract);
+    const release=ease(.34,.51,p);
     return {
-      x:mix(w*.5,x,1-swivel),y:mix(h*.5,y,1-swivel),
-      r:mix(r,Math.min(w*(mobile?.28:.219),h*.362),swivel)*(1+1.82*(1-close)),
-      tilt:swivel*(1.04-.78*(1-parting)),
-      roll:swivel*(mobile?1.13:.34)-.4*(1-parting),
-      slideBarrel:spread*parting*(1-ease(.60,.75,p)),
-      slideGlass:spread*parting*.21*(1-ease(.55,.71,p)),
-      slideBack:-spread*parting*(1-ease(.56,.704,p)),
-      aperture:open,light:ease(.422,.49,p),
-      angle:dialAngle(level)-.82*(1-open)
+      x:mix(mix(px,w*.5,pan),x,1-swivel),
+      y:mix(mix(py,h*.5,pan),y,1-swivel),
+      zoom,pan,blink:ease(.315,.379,p),r:mix(r,travel,swivel),
+      tilt:swivel*1.054*ease(.385,.562,p),
+      roll:swivel*mix(-.21,mobile?1.17:.29,ease(.39,.56,p)),
+      slideBarrel:front,slideGlass:middle,slideBack:back,slideCam:cam,slideLock:lock,slideSpring:spring,
+      turnBarrel:front*1.8,turnBack:back*.8-.6*(1-release),turnGlass:middle*3.4,
+      turnCam:cam*1.71+.16*open,turnLock:-lock*1.86+.4*(1-release),
+      turnSpring:spring*3.98-.62*(1-release),
+      aperture:open+.14*(1-ease(.33,.41,p))+.078*parting*swivel,
+      light:mix(.54,1,ease(.27,.355,p)),angle:dialAngle(level)-.82*(1-open)
     };
   }
-  return {init,pose,flat};
+
+  // The iris match and the tide use the original camera track. In between,
+  // pull straight back, wait for a selection, turn at the handle, then rack
+  // the six parts apart. All grips are projected from this same pose.
+  function pose(view,p,level) {
+    if(p<=.417||p>=.768)return opticsAt(view,p,level);
+    const rack=ease(.54,.608,p);
+    const phase=mix(.417,.58,rack)+(.768-.58)*ease(.622,.768,p);
+    const result=opticsAt(view,phase,level);
+    const start=opticsAt(view,.417,level);
+    result.pickup=start.roll;
+    if(p<.608){
+      const {w,h,mobile}=view;
+      const held=Math.min(w*.294,h*.308);
+      const end=opticsAt(view,.58,level);
+      result.r=mix(mix(start.r,held,ease(.417,.466,p)),end.r,rack);
+      result.tilt=mix(start.tilt,end.tilt,rack);
+      result.roll=mix(start.roll,end.roll,ease(.512,.564,p));
+    }
+    // Keep both opposing grips on screen, even at the widest diagonal.
+    // Leave the macro framing alone once the selection releases.
+    const {w,h,mobile}=view;
+    const room=mobile?Math.min(w*.274,h*.219):Math.min(w*.185,h*.247);
+    const wide=ease(.54,.6,p)*(1-ease(.649,.731,p));
+    const close=mobile?w*.251:Math.min(w*.249,h*.302);
+    result.r=mix(result.r,room,wide);
+    const rejoin=(mobile?ease(.637,.673,p):ease(.659,.699,p))*(1-ease(.711,.768,p));
+    result.r=mix(result.r,close,rejoin);
+    return result;
+  }
+
+  function project(pose,a,d,z) {
+    const {x,y,r,tilt,roll}=pose;
+    const ux=d*Math.cos(a),dy=d*Math.sin(a);
+    const dx=ux*Math.cos(tilt)-z*Math.sin(tilt);
+    const f=pose.orthographic?r:r/(1-(z*Math.cos(tilt)+ux*Math.sin(tilt))/7);
+    return [x+f*(dx*Math.cos(roll)-dy*Math.sin(roll)),y-f*(dx*Math.sin(roll)+dy*Math.cos(roll))];
+  }
+  return {init,pose,flat,project};
 })();

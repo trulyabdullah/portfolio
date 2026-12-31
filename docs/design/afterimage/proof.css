@@ -4,9 +4,10 @@
 html{scrollbar-width:none;background:black;-webkit-font-smoothing:antialiased}
 body,h1,h2,p{margin:0;font:normal 100%/1 'Times New Roman',Times,serif}
 ::-webkit-scrollbar{display:none}
-main{height:680vh;height:680lvh}
+main{height:770vh;height:770lvh}
+.unprinted{visibility:hidden}
 .frame{position:fixed;inset:0;overflow:hidden;isolation:isolate;color:#fcf8ed;background:#060607;user-select:none}
-#image,#image img,#image .exposure,#image .haze,canvas,#shutter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#image,#image img,#image .exposure,#image .haze,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #image{will-change:transform;contain:paint;inset:auto;left:0;top:0;transform-origin:68.4% 40.4%;background:black}
 #plate{filter:sepia(.12) brightness(.97)}
 #sketch,.exposure{opacity:0}
@@ -14,6 +15,8 @@ main{height:680vh;height:680lvh}
 .haze{filter:blur(14px) brightness(.95) sepia(.1);opacity:.7;mask-image:radial-gradient(ellipse 43% 47% at 68% 39%,transparent 24%,#0003 55%,black)}
 .exposure{filter:blur(6px) sepia(.38) brightness(1.15);mix-blend-mode:screen;mask-image:linear-gradient(155deg,transparent 27%,black 62%);transform:translate(-4%,.8%) skew(-4deg)}
 [data-stock=pencil] #sketch{opacity:1}
+.proofing #sketch{z-index:1}
+.proofing .mark{z-index:2}
 [data-stock=pencil] .haze{opacity:0}
 [data-stock=exposure] .haze{filter:blur(21px);mask-image:radial-gradient(ellipse 24% 25% at 68% 39%,transparent 12%,black 100%);opacity:1}
 [data-stock=exposure] .exposure{opacity:.76}
@@ -40,7 +43,7 @@ header,footer{left:var(--edge);right:var(--edge);display:flex;align-items:center
 header{top:max(var(--inset),env(safe-area-inset-top))}
 footer{bottom:max(var(--inset),env(safe-area-inset-bottom))}
 header button,footer button{pointer-events:auto}
-.byline{font:normal clamp(21px,1.8vw,44px)/1 Baskerville,'Baskerville Old Face','Times New Roman',serif;letter-spacing:-.024em}
+.byline{font:normal clamp(22px,1.95vw,44px)/1 'Times New Roman',serif;letter-spacing:-.024em}
 #glyph{display:inline-block;box-sizing:content-box;border:5px solid transparent;border-left:8px solid;border-right:none}
 .playing #glyph{height:10px;width:3px;border:0;border-inline:2px solid}
 #arrow{width:9px;height:25px;background:currentColor;clip-path:polygon(45% 0,55% 0,55% 91%,100% 73%,100% 80%,50% 100%,0 80%,0 73%,45% 91%)}
@@ -60,7 +63,24 @@ h2{font-size:min(10.4vw,19vh);letter-spacing:-.065em;margin-left:-.032em}
 #level::-moz-range-thumb{width:3px;height:19px;border:0;border-radius:0;background:#e22e15}
 #dial{position:absolute;pointer-events:none;clip-path:circle(50%);touch-action:none;cursor:grab}
 #dial:active{cursor:grabbing}
-#shutter{opacity:0;background:black}
+#type span,#type em{font-variant-ligatures:none}
+#type .sort{display:inline-block;vertical-align:top;transform-origin:50% 75%;white-space:pre}
+#correction .pressed{mask-image:var(--tooth);mask-size:238px 168px;padding:.16em .29em;margin:-.16em -.29em;mask-position:13px -29px}
+#correction .sort{position:relative}
+#type{width:max-content}
+#point{color:inherit}
+#type #point{position:relative;vertical-align:top}
+#correction.movable{pointer-events:auto;cursor:grab;touch-action:pan-y}
+#correction.movable:active{cursor:grabbing}
+#roman{width:max-content}
+#type #point::after{content:"";position:absolute;inset:0}
+.sight{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-50%);aspect-ratio:1}
+.sight:before,.sight:after{content:'';position:absolute;inset:0;clip-path:polygon(49% 0,52% 47%,100% 53%,52% 53%,52% 100%,48% 54%,0 48%,47% 47%);background:#ff310e}
+.sight:after{inset:44%;border-radius:50%;background:#ff7147;clip-path:none;box-shadow:0 0 15px red}
+#signature{letter-spacing:-.05em;text-transform:none;display:inline-flex;gap:.2em;cursor:pointer;min-width:max-content}
+#signature i{font-weight:400}
+#signature:hover i{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:1px}
+#signature:disabled{opacity:0;pointer-events:none;color:inherit}
 noscript{position:absolute;bottom:12%;left:var(--edge)}
 @media(max-aspect-ratio:4/5){
   :root{--inset:clamp(12px,2.4vh,40px);--edge:6.1vw}

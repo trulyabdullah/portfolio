@@ -11,7 +11,7 @@
 </head>
 <body>
   <main aria-label="Afterimage. An interactive title study.">
-    <div class="frame" id="frame" data-stock="print">
+    <div class="frame unprinted" id="frame" data-stock="print">
       <div id="image" aria-hidden="true">
         <img id="plate" alt="" src="print.png" fetchpriority="high" draggable="false">
         <img id="sketch" alt="" src="pencil.png" draggable="false">
@@ -20,13 +20,14 @@
         <div class="mark"></div>
       </div>
       <div id="falloff"></div>
+      <canvas id="press" aria-hidden="true"></canvas>
       <div id="type">
-        <h1><span id="roman">It looked finished</span>
+        <h1 aria-label="It looked finished yesterday. Not yet."><span id="roman">It looked finished</span>
           <em id="correction">yesterday<span id="point">.</span></em>
         </h1>
       </div>
       <canvas id="lens" aria-hidden="true"></canvas>
-      <canvas id="crowd" aria-hidden="true"></canvas>
+      <div class="sight" aria-hidden="true"></div>
       <section id="project" inert aria-label="Terrain">
         <h2>Terrain</h2>
         <p>Turn the ring to raise the tide.</p>
@@ -38,7 +39,7 @@
       </section>
       <div id="dial" aria-hidden="true"></div>
       <header>
-        <div class="byline">Abdullah <i>Ansari</i></div>
+        <button class="byline" id="signature" aria-label="Abdullah Ansari. Replay the opening."><span>Abdullah</span> <i>Ansari</i></button>
         <button id="play" aria-label="Play sequence"><span id="verb">Play</span><span id="glyph" aria-hidden="true"></span></button>
       </header>
       <footer>
@@ -49,12 +50,13 @@
           <button data-art="exposure" aria-pressed="false">Exposure</button>
         </div>
       </footer>
-      <div id="shutter" aria-hidden="true"></div>
-      <noscript>Enable JavaScript to play the sequence.</noscript>
+      <canvas id="crowd" aria-hidden="true"></canvas>
+      <noscript><style>.frame.unprinted{visibility:visible}</style>Enable JavaScript to play the sequence.</noscript>
     </div>
   </main>
   <script src="terrain.js"></script>
   <script src="lens.js"></script>
+  <script src="opening.js"></script>
   <script src="sequence.js"></script>
 </body>
 </html>

@@ -13,37 +13,31 @@
   const ease=(a,b,t)=>{const f=clamp((t-a)/(b-a));return f*f*(3-2*f)};
   const noise=Terrain.random(981);
   const tau=Math.PI*2;
-  const duration=15500;
+  const surface=byId('press'),signature=byId('signature'),point=byId('point');
+  const introLength=8;
+  // Allow the selection an extra 2.2 s without slowing the eye or the tide.
+  const base=18400,extra=2200,pickup=.417,drop=.768;
+  const stamp=p=>base*p+extra*clamp((p-pickup)/(drop-pickup));
+  const progressAt=ms=>{
+    if(ms<=stamp(pickup))return clamp(ms/base);
+    if(ms>=stamp(drop))return clamp((ms-extra)/base);
+    return pickup+(ms-stamp(pickup))/(base+extra/(drop-pickup));
+  };
+  let elapsed=0,firstFrame=0,booting=false,follow=false,ready=false;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const poses=[0,.125,.205,.31,.555,.68,.79,.945,1];
+  const poses=[0,.04,.085,.15,.21,.304,.358,.417,.479,.507,.536,.575,.616,.68,.743,.793,.841,1];
   const map=Terrain.chart();
-  let drawLens,view,art,bounds,points,pending=0,active=false,dir=1,target=0,progress=0;
-  let lastTime=0,originTime=0,requested=58,drag=null,afterCut=0;
+  let drawLens,view,art,pending=0,active=false,target=0,progress=0;
+  let lastTime=0,originTime=0,requested=58,drag=null;
   const count=1152;
   const flock=Array.from({length:count},(_,i)=>({
     team:i%9,t:noise(),offset:noise()-.5,angle:noise(),size:noise(),speed:noise(),depth:noise()
   }));
 
-  // Sample real typeset outlines. The same letters are measured again when the viewport changes.
-  function outline() {
-    const style=getComputedStyle(word);
-    const size=196;
-    const surface=document.createElement('canvas');
-    surface.width=1100;surface.height=270;
-    const ctx=surface.getContext('2d',{willReadFrequently:true});
-    ctx.font='italic '+size+'px '+style.fontFamily;
-    ctx.letterSpacing=(-.062*size)+'px';
-    const text=word.textContent, run=ctx.measureText(text);
-    ctx.lineWidth=2;ctx.strokeText(text,32,185);
-    const a=ctx.getImageData(0,0,surface.width,surface.height).data;
-    const trace=[];
-    for(let j=3;j<a.length;j+=4) if(a[j]>100){
-      const i=(j-3)/4;
-      trace.push([(i%surface.width-32)/run.width,(Math.floor(i/surface.width)-185)/size+.76]);
-    }
-    points=flock.map(c=>trace[Math.floor(c.t*trace.length)]);
-  }
+  const press=Opening.press({surface,pen,flock,pointer,signature,roman,word,point});
+  surface.hidden=true;
   function measure() {
+    if(!ready)return;
     const w=frame.clientWidth,h=frame.clientHeight,mobile=matchMedia('(max-aspect-ratio:4/5)').matches;
     const r=mobile?Math.min(w*.45,h*.263):Math.min(w*.294,h*.418);
     const x=w*(mobile?.5:.665), y=h*(mobile?.377:.506);
@@ -56,8 +50,11 @@
     Object.assign(dial.style,{width:2*r+'px',height:2*r+'px',left:x-r+'px',top:y-r+'px'});
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     type.style.transform='none';word.style.transform='none';byId('point').style.transform='none';
-    bounds=word.getBoundingClientRect();
-    outline();
+    press.reset();
+    const hidden=type.hidden;type.hidden=false;
+    view.px=art.px;view.py=art.py;view.iw=art.w;
+    press.arrange(view,art);
+    type.hidden=hidden;
     invalidate();
   }
 
@@ -88,139 +85,200 @@
       pen.drawImage(stamp,-.2,-.2,1.6,1.6);
     }
   }
-  function line(x,y,tx,ty) {
-    pen.moveTo(x,y);pen.lineTo(tx,ty);
-  }
-  function corners(x,y,w,h) {
-    pen.save();
-    pen.lineWidth=.75;pen.strokeStyle='#fff';pen.fillStyle='#151515';
-    pen.beginPath();pen.rect(x,y,w,h);pen.stroke();
-    for(const tx of [x,x+w/2,x+w]) for(const ty of [y,y+h]){
-      pen.fillRect(tx-3,ty-3,6,6);pen.strokeRect(tx-3,ty-3,6,6);
+  // Peel back the actual print to its underdrawing. The visible boundary and
+  // the nib of each cursor use the same coordinates, including on a narrow crop.
+  function pullProof(p,pose) {
+    const {w,h,mobile}=view;
+    const pencil=frame.dataset.stock==='pencil';
+    const out=ease(.065,.144,p),back=ease(.163,.239,p);
+    const distance=out-back;
+    const f=pencil?1-distance:distance;
+    sketch.style.opacity=f>0?1:0;
+    falloff.style.opacity=1-distance;
+    image.classList.toggle('proofing',distance>0);
+    if(f<=0||f>=1){
+      sketch.style.clipPath='none';
+      return;
     }
-    pen.restore();
+    const crease=Math.min(h*.36,w*.42);
+    const front=(w+crease*1.18)*distance;
+    const along=t=>front-crease*t;
+    const edge=t=>((along(t)-pose.x)/pose.zoom+.684*art.w)+'px '+
+      (((t*h)-pose.y)/pose.zoom+.404*art.h)+'px';
+    const cuts=[],leader=back>0?-1:1;
+    const flank=pencil?'100%':'0%';
+    // Overlapping blade-like pencil strokes leave a torn edge, then ink fills it.
+    const count=mobile?164:350;
+    const travel=Math.sin(distance*Math.PI);
+    for(let i=0;i<=count;i++){
+      const seed=flock[i];
+      const t=i/count;
+      const retreat=leader*(Math.pow(seed.depth,3)-.65)*travel*Math.min(w*.11,126);
+      const tip=along(t)+retreat;
+      const y=t*h;
+      cuts.push(((tip-pose.x)/pose.zoom+.684*art.w).toFixed(1)+'px '+((y-pose.y)/pose.zoom+.404*art.h).toFixed(1)+'px');
+      if(tip<-14||tip>w+14)continue;
+      pen.globalAlpha=(.27+.6*seed.depth)*Math.min(1,travel*6);
+      pointer(tip,y,(mobile?2.6:3.2)+seed.depth**4*6.3,leader===1?2.1:-.94);
+    }
+    sketch.style.clipPath='polygon('+flank+' 0,'+edge(-1)+','+cuts.join(',')+','+edge(2)+','+flank+' 100%)';
   }
 
-  function compose(p) {
-    const {w,h,mobile,dpr}=view;
-    const dive=ease(.253,.39,p);
-    const come=ease(.005,.115,p);
-    const fit=ease(.135,.19,p);
-    const settle=ease(.20,.222,p);
-    const lifting=come*(1-fit);
-    const scan=ease(.028,.103,p);
-    const retreat=ease(.221,.31,p);
-    const dy=-h*(mobile?.07:.055)*come*(1-retreat);
-    const skew=-.138*lifting;
-    const mot=1+.054*lifting;
-    const tx=bounds.x+4, ty=bounds.y+bounds.height*.5+dy;
-    const shift=(1-settle)*come*bounds.height*.055;
-    word.style.transformOrigin='4px 50%';
-    word.style.transform='translateY('+dy+'px) rotate('+skew+'rad) scale('+mot+')';
-    roman.style.opacity=1-come;
-    byId('point').style.transform='translateY('+(-shift)+'px)';
-    type.style.opacity=1-ease(.218,.268,p);
-    const zoom=1+Math.pow(dive,2)*3.6;
-    const push=ease(.276,.385,p)*dive;
-    image.style.transform='translate('+((w*.5-art.px)*push)+'px,'+((h*.5-art.py)*push)+'px) scale('+zoom+')';
-    const lensX=lerp(art.px,w*.5,push),lensY=lerp(art.py,h*.5,push);
-    image.style.opacity=1-ease(.34,.391,p);
-    // The newly exposed area follows the angled edge of the feather.
-    const pencil=frame.dataset.stock==='pencil';
-    sketch.style.opacity=pencil||(scan>0&&scan<1)?1:0;
-    const front=-34+scan*174;
-    sketch.style.clipPath=pencil?'none':'polygon('+front+'% 0,'+(front+12)+'% 0,'+(front-10)+'% 100%,'+(front-19)+'% 100%)';
-    if(p<.003||p>.371)return;
-    if(p>.044&&p<.213){
-      pen.setTransform(dpr,0,0,dpr,0,0);
-      pen.globalAlpha=ease(.044,.095,p)*(1-ease(.175,.203,p));
-      pen.translate(tx,ty);pen.rotate(skew);pen.scale(mot,mot);
-      if(mobile||frame.dataset.stock==='pencil')pen.filter='invert(1)';
-      corners(-4,-bounds.height*.4,bounds.width,bounds.height*.93);
-      pen.filter='none';
+  let edited=false;
+  function compose(p,pose) {
+    marker.style.opacity=1-ease(.256,.275,p);
+    type.style.opacity=1-ease(.281,.299,p);
+    const {x:lensX,y:lensY,zoom}=pose;
+    image.style.transform='translate('+(lensX-art.px)+'px,'+(lensY-art.py)+'px) scale('+zoom+')';
+    image.style.opacity=1-ease(.389,.463,p);
+    pullProof(p,pose);
+    if(p<.001){
+      if(edited)press.reset();
+      edited=false;
+      if(press.repair())invalidate();
+      return;
     }
-    const pace=ease(.008,.053,p)*(1-ease(.296,.364,p));
-    const ww=bounds.width,wh=bounds.height;
-    const tipSize=mobile?10:14;
-    const at=(a,b)=>[tx+mot*(a*Math.cos(skew)-b*Math.sin(skew)),ty+mot*(b*Math.cos(skew)+a*Math.sin(skew))];
-    const ends=[];
-    for(let team=0;team<6;team++) ends.push(at((team%3)*.5*ww-4,(team>2?.53:-.4)*wh));
-    for(let i=0;i<flock.length;i++){
-      const c=flock[i],team=c.team;
-      const t=ease(.002+c.speed*.052,.098+c.depth*.035,p);
-      const leave=ease(.143+c.speed*.041,.249+c.depth*.043,p);
-      const arrive=ease(.224+c.depth*.026,.304+c.speed*.044,p);
-      const fromX=art.x+art.w*(.09+c.t*.88);
-      const fromY=art.y+art.h*((team<6?.96:.53)-c.t*(team<6?.64:1.17)
-        +c.offset*.055+.028*Math.sin(4*c.t));
-      const [u,v]=points[i];
-      const outlineTeam=team>=6;
-      const sign=team>2?1:-1;
-      const travel=(mobile?.53:1)*(9+c.t*62);
-      const offset=(team%3-1)*.55+c.offset*.34;
-      const [ex,ey]=outlineTeam?at(ww*u-4,wh*(v-.5)):
-        [ends[team][0]+offset*travel,ends[team][1]+sign*travel*(1-.2*c.depth)];
-      // Arc from paper to type. After the correction, nine spiral arms meet in the pupil.
-      const bow=Math.sin(t*Math.PI);
-      const a=lerp(fromX,ex,t)+bow*w*(.04+.035*team+c.offset*.18);
-      const b=lerp(fromY,ey,t)+bow*h*(.22*Math.sin(team*3)+c.offset*.36);
-      const radius=(1-arrive)*Math.min(w,h)*(.068+.255*c.t);
-      const theta=team*tau/9+leave*2.2+c.t*1.1+arrive*1.85+.12*c.offset;
-      const x=lerp(a,lensX+radius*Math.cos(theta),leave);
-      const y=lerp(b,lensY+radius*Math.sin(theta)*.69,leave)+
-        Math.sin(leave*Math.PI)*h*.22*Math.sin(team*2);
-      const size=(1.9+Math.pow(c.size,5)*7.8)*(mobile?.76:1)*(1-.63*arrive);
-      const alpha=outlineTeam?.67:clamp(1.25-c.t,.16,.84);
-      pen.globalAlpha=pace*(1-arrive)*(.48+.52*c.depth)*lerp(1,alpha,t*(1-leave));
-      const dragAngle=outlineTeam?.31*Math.sin(team)+.32*c.offset:Math.atan2(sign,offset)-.95;
-      if(pen.globalAlpha>.03) pointer(x,y,size,lerp(dragAngle,theta-.75,leave));
-    }
-    for(const [index,corner] of ends.entries()){
-      pen.globalAlpha=ease(.068,.115,p)*(1-ease(.159,.176,p));
-      pointer(...corner,tipSize,index<3?Math.PI*.96:.06);
-    }
-    const end=at(ww-.122*wh,.26*wh-shift);
-    const last=ease(.022,.105,p)*(1-ease(.222,.262,p));
-    pen.globalAlpha=ease(.018,.041,p)*(1-ease(.272,.301,p));
-    pointer(lerp(art.px,end[0],last),lerp(art.py,end[1],last)+Math.sin(last*Math.PI)*h*.15,tipSize*1.3,0,true);
+    if(!edited)press.reset();
+    edited=true;
+    if(p<.3)press.proofread(p,lensX,lensY);
   }
-  // Use the same camera as the vertex shader to plant pointers on the moving rings.
+
+  // The aperture is visible behind the printed eyelids before either opens.
+  // Both surfaces use the very same optical centre throughout the zoom.
+  function pupil(p,pose){
+    const active=p>.258&&p<.442;
+    sight.style.opacity=active?ease(.258,.286,p)*(1-ease(.395,.44,p)):0;
+    if(!active)return;
+    const {x,y,r,zoom}=pose;
+    lens.style.opacity=ease(.258,.309,p);
+    Object.assign(sight.style,{
+      left:x+'px',top:y+'px',
+      width:lerp(Math.min(r*.51,art.h*.053*zoom),8,ease(.338,.415,p))+'px',
+      transform:'translate(-50%,-50%) rotate('+(p-.26)*2.9+'rad)'
+    });
+  }
+
+  // The marquee starts at one corner and grows to meet the opposite tip.
+  // Work in the plane of the metal, including perspective during the turn.
   function mount(p,pose) {
-    if(p<.475||p>.827) return;
+    if(p<.43||p>.827)return;
     const {w,h,dpr,mobile}=view;
-    const {x,y,r,tilt,roll,slideBarrel,slideBack,slideGlass}=pose;
-    function projection(a,d,z){
-      const ux=d*Math.cos(a),dy=d*Math.sin(a);
-      const dx=ux*Math.cos(tilt)-z*Math.sin(tilt);
-      const f=r/(1-(z*Math.cos(tilt)+ux*Math.sin(tilt))/7);
-      return [x+f*(dx*Math.cos(roll)-dy*Math.sin(roll)),y-f*(dx*Math.sin(roll)+dy*Math.cos(roll))];
+    const blue='#4daaff',tip=mobile?13:17,unit=mobile?4:5.5;
+    const plane=(u,v,z)=>Optics.project(pose,Math.atan2(v,u),Math.hypot(u,v),z);
+    const front=pose.slideBarrel+.113,back=pose.slideBack-.051;
+    const approach=ease(.43,.465,p),select=ease(.468,.493,p);
+    const split=ease(.544,.566,p),leave=ease(.708,.741,p);
+    const held=1-leave;
+    const half=1.028;
+    const knob=half+Math.min(.16,(mobile?17:25)/pose.r);
+    const pivot=plane(0,0,front);
+    const screen=()=>pen.setTransform(dpr,0,0,dpr,0,0);
+    function path(points,alpha,closed=false){
+      screen();pen.beginPath();
+      for(const [x,y] of points)pen.lineTo(x,y);
+      if(closed)pen.closePath();
+      pen.globalAlpha=alpha*.48;pen.lineWidth=2.45;pen.strokeStyle='#001a30';pen.stroke();
+      pen.globalAlpha=alpha;pen.lineWidth=1.16;pen.strokeStyle=blue;pen.stroke();
     }
-    for(let k=0;k<12;k++){
-      const i=k%3;
-      const z=[slideBarrel+.113,slideGlass+.044,slideBack-.139][i];
-      const a=k*tau/12+[slideBarrel*1.8,slideGlass*1.3,slideBack*.8][i]+Math.PI/8;
-      const [u,v]=projection(a,[.958,.79,.8][i],z);
-      const attached=ease(.48,.57,p)*(1-ease(.68,.734,p));
-      for(let n=0;n<22;n++){
-        const c=flock[k*23+n];
-        const t=ease(.477+.045*c.depth,.564+.051*c.speed,p);
-        const off=ease(.646+i*.019,.714+.04*c.speed,p);
-        const l=Math.min(w,h)*(.7*(1-t)+off*.16);
-        const angle=-a-roll+(1-t)*.61+c.offset*.19;
-        const gap=11+n*(mobile?1.65:2.1)+l;
-        pen.globalAlpha=attached*(1-off)*(.4+.6*c.size);
-        pointer(u+Math.cos(angle)*gap+c.offset*16,v+Math.sin(angle)*gap+c.depth*12,
-          (2.1+4.7*c.depth)*(mobile?.75:1),angle-.94);
+    function handle([x,y],alpha,round=false){
+      screen();pen.globalAlpha=alpha;pen.lineWidth=1.25;
+      pen.fillStyle='#effaff';pen.strokeStyle=blue;
+      pen.beginPath();
+      if(round)pen.arc(x,y,unit*.68,0,tau);
+      else pen.rect(x-unit/2,y-unit/2,unit,unit);
+      pen.fill();pen.stroke();
+    }
+    function click([x,y],time){
+      const t=ease(time,time+.015,p);
+      if(t===0||t===1)return;
+      screen();pen.globalAlpha=1-t;pen.strokeStyle=blue;pen.lineWidth=1.6;
+      pen.beginPath();pen.arc(x,y,unit*(1+2.8*t),0,tau);pen.stroke();
+    }
+    function box(z,size,k,alpha){
+      const u=lerp(-size,size,k);
+      const corners=[plane(-size,size,z),plane(u,size,z),plane(u,-u,z),plane(-size,-u,z)];
+      path(corners,alpha,true);
+      for(const pt of corners)handle(pt,alpha);
+      if(k===1){
+        for(const [x,y] of [[0,size],[size,0],[0,-size],[-size,0]])handle(plane(x,y,z),alpha);
       }
-      pen.globalAlpha=attached;
-      pointer(u,v,mobile?9:12,-a-roll-.82);
+      return corners;
     }
-    // The late red pointer takes a short second pass at the zero mark.
-    const on=ease(.716,.748,p)*(1-ease(.81,.826,p));
-    const [px,py]=projection(Math.PI/2,.958,.12);
+    function hold([x,y],centre,amount,scale=1){
+      const dir=Math.atan2(y-centre[1],x-centre[0]);
+      const d=(1-amount)*Math.min(w,h)*.34;
+      pen.globalAlpha=amount;
+      pointer(x+Math.cos(dir)*d,y+Math.sin(dir)*d,tip*scale,dir-.91);
+    }
+    pen.save();
+    if(held>0){
+      const fade=1-.66*ease(.586,.61,p)*(1-ease(.628,.661,p));
+      const alpha=held*fade;
+      const corner=plane(-half,half,front);
+      const arrive=ease(.442,.468,p);
+      let drag=corner;
+      if(select>0){
+        if(split>0){
+          const part=split*(1-ease(.696,.727,p));
+          const rear=box(back,lerp(half,.92,part),1,alpha*part);
+          const centre=plane(0,0,back);
+          for(const i of [1,3])hold(rear[i],centre,held*part,.89);
+        }
+        drag=box(front,half,select,alpha)[2];
+      }
+      // Give the grip time to close. The rod and cursor share the same end
+      // point until the turn is over, even when scrubbing in reverse.
+      const stem=ease(.49,.498,p)*(1-ease(.564,.585,p));
+      if(stem>0){
+        const end=plane(0,knob,front);
+        const a=pose.roll-pose.pickup;
+        if(a>0&&p<.566){
+          const guide=[];
+          for(let i=0;i<=28;i++)guide.push(Optics.project(pose,Math.PI/2-a*(1-i/28),knob,front));
+          pen.setLineDash([2.5,4]);path(guide,.88*(1-ease(.54,.566,p)));pen.setLineDash([]);
+        }
+        path([plane(0,half,front),end],stem);handle(end,stem,true);
+        const grasp=ease(.49,.505,p),release=ease(.564,.585,p);
+        click(end,.505);
+        pen.globalAlpha=grasp*(1-release);
+        pointer(end[0]+(1-grasp)*w*.19-release*tip*2,end[1]-(1-grasp)*h*.19-release*tip,
+          tip*1.17,-1.47-pose.roll,true);
+      }
+      hold(corner,pivot,approach*held);
+      if(select===1)hold(drag,pivot,held);
+      else{
+        pen.globalAlpha=arrive;
+        pointer(drag[0]+(1-arrive)*w*.25,drag[1]+(1-arrive)*h*.21,tip,-.1-pose.roll);
+      }
+      click(corner,.465);click(drag,.493);
+
+      // As the carriage opens, the smaller teams take the moving fasteners.
+      // Anchor each tip to a pin at its actual spin and depth.
+      const pins=[
+        [pose.turnBarrel+Math.PI/8,.958,front],
+        [pose.turnBack,.865,back],
+        [pose.turnCam+tau/20,.904,pose.slideCam-.09],
+        [pose.turnGlass+Math.PI/6,.704,pose.slideGlass+.043],
+        [pose.turnLock+Math.PI/6,.78,pose.slideLock+.119],
+        [pose.turnSpring+.147,.711,pose.slideSpring+.078]
+      ];
+      pins.forEach(([a,d,z],i)=>{
+        const start=.514+i*.0035;
+        const grip=ease(start,start+.017,p)*(1-ease(.696-i*.003,.742-i*.003,p));
+        if(!grip)return;
+        for(let j=0;j<2;j++){
+          const pt=Optics.project(pose,a+j*Math.PI,d,z);
+          const centre=plane(0,0,z);
+          if(grip===1)handle(pt,.84,true);
+          hold(pt,centre,grip,.73);
+        }
+      });
+    }
+    const on=ease(.711,.749,p)*(1-ease(.798,.826,p));
+    const [px,py]=Optics.project(pose,Math.PI/2+pose.turnBarrel,.958,front);
     pen.globalAlpha=on;
-    pointer(px+lerp(39,0,on),py-lerp(15,0,on),mobile?12:17,-1.36,true);
-    pen.setTransform(dpr,0,0,dpr,0,0);
+    pointer(px+lerp(41,0,on),py-lerp(16,0,on),mobile?13:18,-1.36,true);
+    pen.restore();
   }
   function setupLens(){
     const main=lens;
@@ -243,29 +301,42 @@
     try{drawLens=Optics.init(main)}
     catch(error){console.warn(error);backup()}
   }
+  const marker=document.querySelector('.mark'),sight=document.querySelector('.sight');
   let lastActive=false,lastState='',lastLevel=-1;
   function render() {
     if(!view)return;
     const p=reduce.matches?poses.reduce((a,b)=>Math.abs(b-progress)<Math.abs(a-progress)?b:a):progress;
-    const inside=p>=.418;
-    const blackout=ease(.355,.386,p)*(1-ease(.418,.455,p));
-    const live=p>=.905;
+    const printing=elapsed<introLength, live=p>=.905;
     pen.resetTransform();pen.globalAlpha=1;pen.clearRect(0,0,canvas.width,canvas.height);
-    byId('shutter').style.opacity=blackout;
-    image.hidden=type.hidden=falloff.hidden=inside;
-    lens.style.visibility=inside?'visible':'hidden';
-    if(!inside) compose(p);
+    image.hidden=falloff.hidden=p>.464;
+    type.hidden=p>.294;
+    lens.style.visibility=p>.258?'visible':'hidden';
     const water=Math.round(lerp(49,requested,ease(.796,.91,p)));
-    if(inside){
+    const pose=Optics.pose(view,p,water);
+    lens.style.opacity='1';
+    pupil(p,pose);
+    if(printing){
+      if(surface.hidden){
+        surface.hidden=false;
+        press.reset();edited=false;type.style.opacity=1;image.classList.remove('proofing');
+        image.style.transform='none';image.style.opacity=1;
+        sketch.style.clipPath='none';falloff.style.opacity=1;
+      }
+      sketch.style.opacity=frame.dataset.stock==='pencil'?1:0;
+      marker.style.opacity=ease(3.47,3.83,elapsed);
+      signature.disabled=elapsed<3.93;
+      press.draw(elapsed);
+    } else {
+      if(!surface.hidden){surface.hidden=true;press.reset();signature.disabled=false}
+      if(p<=.464)compose(p,pose);
+    }
+    if(p>.258){
       if(!drawLens)setupLens();
-      const pose=Optics.pose(view,p,water);
-      // One detent of overshoot is corrected after everyone else has gone.
       pose.roll+=.036*ease(.694,.746,p)*(1-ease(.757,.777,p));
       drawLens(view,pose);
       mount(p,pose);
     }
-    const develop=ease(.758,.899,p);
-    map(view,water,develop);
+    map(view,water,ease(.758,.899,p));
     if(water!==lastLevel){
       lastLevel=water;
       const land=Terrain.landAt(water);
@@ -279,14 +350,16 @@
     project.style.opacity=reveal;
     project.inert=!live;
     dial.style.pointerEvents=live?'auto':'none';
-    header.style.opacity=1-ease(.303,.368,p)*(1-ease(.54,.58,p));
+    header.style.opacity=1-ease(.301,.371,p)*(1-ease(.439,.474,p));
     choices.style.opacity=1-ease(.004,.056,p);
-    choices.inert=p>.046;
-    footer.style.opacity=1-ease(.267,.366,p)*(1-ease(.50,.57,p));
-    const state=active?'Pause':progress>.995?'Replay':progress>.003?'Resume':'Play';
+    choices.inert=printing||p>.046;
+    footer.style.opacity=ease(7.38,8,elapsed)*(1-ease(.267,.366,p)*(1-ease(.446,.481,p)));
+    step.disabled=printing;
+    word.classList.toggle('movable',!printing&&!active&&p<.001&&!reduce.matches);
+    const state=printing?'Skip intro':active?'Pause':progress>.995?'Replay':progress>.003?'Resume':'Play';
     if(lastState!==state){
       byId('verb').textContent=state;
-      play.setAttribute('aria-label',state+' sequence');
+      play.setAttribute('aria-label',printing?state:state+' sequence');
       frame.classList.toggle('playing',active);
       lastState=state;
     }
@@ -295,46 +368,75 @@
       byId('action').textContent=live?'Back to print':p<.01?'Scroll':'Next';
       step.classList.toggle('back',live);
     }
+    frame.classList.remove('unprinted');
   }
 
-  // Scroll is the source of truth. Play drives the same transport and yields on user input.
+  // The opening runs once, then waits on the assembled print. Scrolling takes
+  // control immediately. Clicking the signature repeats just the opening.
   function distance(){return Math.max(1,document.documentElement.scrollHeight-innerHeight)}
   function invalidate(){if(!pending)pending=requestAnimationFrame(tick)}
   function tick(now){
     pending=0;
+    if(!ready)return;
+    // A stalled frame can delay playback, but should never skip a handoff.
+    // Scrubbing and explicit jumps still have direct access to the full track.
+    const maxAdvance=66;
+    if(booting){
+      if(!firstFrame)firstFrame=now;
+      firstFrame=Math.max(firstFrame,now-elapsed*1000-maxAdvance);
+      elapsed=clamp((now-firstFrame)/(1000*introLength))*introLength;
+      if(elapsed>=introLength){
+        booting=false;
+        if(follow){active=true;originTime=now;follow=false}
+      }
+    }
     if(active){
-      progress=clamp((now-originTime)/duration);
+      originTime=Math.max(originTime,now-stamp(progress)-maxAdvance);
+      progress=progressAt(now-originTime);
       target=progress;
       window.scrollTo(0,Math.round(progress*distance()));
       if(progress>=1)active=false;
     } else {
       const span=lastTime?clamp(now-lastTime,1,54):16.7;
-      const rate=reduce.matches?1:1-Math.exp(-span/69);
+      const rate=reduce.matches?1:1-Math.exp(-span/75);
       progress=lerp(progress,target,rate);
       if(Math.abs(target-progress)<.00007)progress=target;
     }
     lastTime=now;
     render();
-    if(active||progress!==target)invalidate();
+    if(active||booting||progress!==target)invalidate();
+  }
+  function intro(at,run=false,all=false){
+    active=false;target=progress=0;window.scrollTo(0,0);
+    firstFrame=at?performance.now()-1000*at:0;
+    elapsed=at;booting=run;follow=all;
+    invalidate();
+  }
+  function finishIntro(){
+    if(elapsed>=introLength)return;
+    elapsed=introLength;booting=follow=false;invalidate();
   }
   function pause(){
     if(!active)return;
-    active=false;target=progress;
-    if(progress>.35&&progress<.48)jump(.52);
-    invalidate();
+    active=false;target=progress;invalidate();
   }
   function jump(to){
-    pause();
+    pause();finishIntro();
     target=clamp(to);
     window.scrollTo(0,Math.round(distance()*target));
     invalidate();
   }
   function transport(){
-    if(active) return pause();
-    if(progress>.995) progress=target=0;
-    originTime=performance.now()-progress*duration;
+    if(elapsed<introLength)return finishIntro();
+    if(active)return pause();
+    if(progress>.995){
+      if(!reduce.matches)return intro(0,true,true);
+      progress=target=0;
+    }
+    originTime=performance.now()-stamp(progress);
     active=true;invalidate();
   }
+  signature.addEventListener('click',()=>intro(0,true));
   function changeArt(btn) {
     frame.dataset.stock=btn.dataset.art;
     for(const b of choices.children)b.setAttribute('aria-pressed',String(b===btn));
@@ -344,33 +446,38 @@
   play.addEventListener('click',transport);
   step.addEventListener('click',()=>{
     if(progress>.9)jump(0);
-    else jump([.12,.206,.294,.557,.68,.797,1].find(v=>v>progress+.008)??1);
+    else jump(poses.find(v=>v>progress+.008)??1);
   });
   window.addEventListener('scroll',()=>{
     if(active)return;
-    const to=clamp(scrollY/distance());
-    dir=Math.sign(to-target)||dir;
-    target=to;invalidate();
-    // A scroll that stops in the dark carries on to the next visible exposure.
-    clearTimeout(afterCut);
-    if(to>.35&&to<.48)afterCut=setTimeout(()=>{
-      if(!active&&target===to)jump(dir>0?.525:.309);
-    },210);
+    if(scrollY>0)finishIntro();
+    target=clamp(scrollY/distance());invalidate();
   },{passive:true});
   window.addEventListener('wheel',pause,{passive:true});
   window.addEventListener('touchstart',e=>{if(!play.contains(e.target))pause()},{passive:true});
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||e.target===level)return;
-    if(e.key==='Escape')pause();
+    if(e.key==='Escape'){finishIntro();pause()}
     if(e.key===' '&&e.target===document.body){e.preventDefault();transport()}
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();
-      if(e.key==='ArrowRight')jump(poses.find(n=>n>progress+.006)??1);
-      else jump(poses.filter(n=>n<progress-.006).pop()??0);
+      const back=e.key==='ArrowLeft';
+      if(elapsed<introLength||(back&&progress<.006)){
+        const keys=[.42,1.35,2.32,3.05,3.92,4.46,5.31,6.47,7.24,introLength];
+        const at=back?keys.filter(v=>v<elapsed-.05).pop()??keys[0]:keys.find(v=>v>elapsed+.05)??introLength;
+        intro(at);
+      } else jump(back?poses.filter(n=>n<progress-.006).pop()??0:poses.find(n=>n>progress+.006)??1);
     }
     if(['Home','End','PageDown','PageUp','ArrowDown','ArrowUp'].includes(e.key))pause();
-    if(['1','2','3'].includes(e.key)&&progress<.045)changeArt(choices.children[Number(e.key)-1]);
+    if(['1','2','3'].includes(e.key)&&progress<.045){finishIntro();changeArt(choices.children[Number(e.key)-1])}
   });
+  word.addEventListener('pointerdown',e=>{
+    if(!active&&progress<.001&&elapsed>=introLength&&!reduce.matches&&e.button===0&&press.pick(e))invalidate();
+  });
+  word.addEventListener('pointermove',e=>{
+    if(word.hasPointerCapture(e.pointerId)){press.move(e);invalidate()}
+  });
+  word.addEventListener('lostpointercapture',()=>{press.drop();invalidate()});
   const angle=e=>Math.atan2(e.clientY-view.y,e.clientX-view.x);
   dial.addEventListener('pointerdown',e=>{
     if(e.button!==0||drag)return;
@@ -389,9 +496,16 @@
   dial.addEventListener('lostpointercapture',()=>{drag=null});
   level.addEventListener('input',()=>{pause();requested=level.valueAsNumber;invalidate()});
   window.addEventListener('resize',()=>{target=clamp(scrollY/distance());measure()});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-  reduce.addEventListener('change',invalidate);
-  document.fonts.ready.then(()=>{if(!drawLens)setupLens();measure()});
-  progress=target=clamp(scrollY/distance());
-  measure();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){pause();if(booting)firstFrame=0}
+    else if(booting){firstFrame=performance.now()-elapsed*1000;invalidate()}
+  });
+  reduce.addEventListener('change',()=>{if(reduce.matches)finishIntro();invalidate()});
+  Promise.all([document.fonts.ready,byId('plate').decode(),sketch.decode()]).catch(console.warn).then(()=>{
+    progress=target=clamp(scrollY/distance());
+    ready=true;
+    booting=!progress&&!reduce.matches;
+    elapsed=booting?0:introLength;
+    setupLens();measure();
+  });
 })();
