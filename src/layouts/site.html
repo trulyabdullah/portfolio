@@ -4,20 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{title}}</title>
-    <meta name="description" content="{{name}}, {{role}}. {{bio}}">
+    <meta name="description" content="{{description}}">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:type" content="website">
     {{robots}}
+    {{feed}}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <script src="/appearance.js"></script>
     <link rel="stylesheet" href="/src/styles/site.css">
     <script type="module" src="/src/scripts/site.ts"></script>
   </head>
-  <body>
+  <body {{route}}>
     <a href="#main" class="skip">Skip to content</a>
-    <header class="wrap mast">
-      <a class="brand" href="/" aria-label="{{name}} home">
+    <header class="wrap mast" data-inspect="header">
+      <a class="brand" href="/" aria-label="trulyabdullah · {{name}} home">
         <svg class="cat-logo" viewBox="0 0 36 32" fill="currentColor" aria-hidden="true">
           <path d="M3 4h4v3h4v3h10V7h4V4h4v20h-3v3H6v-3H3z"/>
-          <path fill="var(--paper)" d="M9 15h3v5H9zm11 0h3v5h-3z"/>
+          <path class="eyes" fill="var(--paper)" d="M9 15h3v5H9zm11 0h3v5h-3z"/>
           <path d="M32 2h2v3h2v2h-2v3h-2V7h-3V5h3z"/>
         </svg>
         <span>trulyabdullah</span>
@@ -28,13 +32,29 @@
           <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
           <time></time>
         </span>
+        <button class="find" id="find" hidden aria-label="Search and commands" aria-haspopup="dialog" title="Search and commands (Ctrl or ⌘ + K)">
+          {{magnifier}}<kbd aria-hidden="true">Ctrl K</kbd>
+        </button>
         <button class="theme" id="theme" aria-label="Switch theme" hidden>
           <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6a9.1 9.1 0 0 1-11.3-11.3 9.1 9.1 0 1 0 11.3 11.3Z"/></svg>
           <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
         </button>
+        <a class="hire" href="/hire/">Hire me {{out}}</a>
       </div>
     </header>
     <main class="wrap" id="main">{{page}}</main>
-    <footer class="wrap"><span>© {{name}}</span><a href="#main">Back to top ↑</a></footer>
+    <footer class="wrap">
+      <span>© {{name}}</span>
+      <a href="{{github}}">GitHub {{out}}</a>
+      <button hidden data-inspector role="switch" aria-checked="false"><span class="window-icon" aria-hidden="true"></span>Under the hood</button>
+      <button hidden data-settings>Appearance</button>
+      <button hidden data-help>Shortcuts</button>
+      <button hidden id="motion" type="button">Pause motion</button>
+      <a href="/privacy/">Privacy</a>
+      <a class="top" href="#main">Back to top ↑</a>
+    </footer>
+    <p class="wrap" id="tool-error" aria-live="polite"></p>
+    <button id="normal-theme" hidden>Exit retro</button>
+    {{tools}}
   </body>
 </html>

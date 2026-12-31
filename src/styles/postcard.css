@@ -1,0 +1,107 @@
+.postcard { position:relative; perspective:1400px; width:96%; justify-self:end; z-index:1; }
+.postcard::before {
+  content:''; position:absolute; inset:-15% -8% -12% -15%; pointer-events:none;
+  background:radial-gradient(var(--blue) .8px,transparent 1.2px) 0 0 / 16px 16px;
+  opacity:.18; mask-image:radial-gradient(ellipse,black 22%,#0009 62%,transparent 78%);
+}
+.card-body {
+  position:relative; transform:rotate(3.7deg) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .28s ease-out; transform-style:preserve-3d;
+}
+.flipped .card-body { transform:rotate(-3deg) rotateX(var(--rx,0deg)) rotateY(calc(180deg + var(--ry,0deg))); }
+.card-front,.card-back {
+  padding:3.1% 3.1% 0; color:#16223a; background:#fffef9; border-radius:3px;
+  backface-visibility:hidden; box-shadow:0 0 0 1px #1419270a,0 2px 4px #2219230d,0 7px 14px -4px #1a253727,0 27px 43px -18px #131d3b45;
+}
+.card-front { position:relative; }
+.card-front:before,.card-back:before {
+  content:''; position:absolute; left:32%; top:-4%; width:36%; height:10%;
+  clip-path:polygon(0 2%,100% 0,99% 15%,100% 26%,99% 45%,100% 57%,99% 83%,100% 100%,0 98%,1% 80%,0 70%,1% 50%,0 42%,1% 24%);
+  transform:rotate(-9deg); background:repeating-linear-gradient(90deg,#ffffff21 0px,#99661d05 2px),#e8d6afaa;
+  box-shadow:0 0 1px #987; z-index:2; pointer-events:none;
+}
+.card-back {
+  position:absolute; inset:0; transform:rotateY(180deg); display:flex; flex-direction:column;
+  background:linear-gradient(90deg,#fffef9 71%,#15307033 71%,#15307033 71.2%,#fffef9 71.2%);
+}
+.airmail { position:absolute; top:9%; right:6%; width:17%; aspect-ratio:1/1.12; display:grid; place-items:center; background:#e6ecff;
+  border:2px dashed #244eb5; color:#244eb5; font:bold clamp(9px,.92vw,14px) var(--mono); transform:rotate(5deg); }
+.message { padding:7% 3%; max-width:70%; margin-block:auto; }
+.message h3 { font:italic 600 clamp(1.1rem,2.3vw,2rem)/1.07 var(--serif); letter-spacing:-.03em; margin-bottom:6%; }
+.message p { line-height:1.5; color:#273654; font-size:clamp(.86rem,1.25vw,1.15rem); }
+.message .signature { margin-top:6%; font-size:clamp(1.15rem,2.2vw,1.9rem); color:#214cbf; }
+.card-caption { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:clamp(48px,4.75vw,70px); }
+.card-caption>span { font:italic clamp(.95rem,1.45vw,1.28rem) var(--serif); letter-spacing:-.04em; }
+.card-caption button,.card-caption a { display:inline-flex; align-items:center; gap:6px; font:500 clamp(.68rem,.83vw,.78rem) var(--mono); min-height:44px; color:#203c91; }
+.card-caption .icon { width:17px; height:17px; }
+.card-caption button:hover,.card-caption a:hover { color:#0029c1; text-decoration:underline; text-underline-offset:3px; }
+.card-caption .next-time .icon { transition:transform .48s; }
+.next-time:hover .icon { transform:rotate(180deg); }
+.coast { position:relative; overflow:hidden; }
+.coast svg { aspect-ratio:240/184; }
+.coast path { transition:fill .82s ease; }
+.stamp { position:absolute; width:35%; top:-8%; right:-9%; color:#183c89; transform:rotate(12deg); pointer-events:none; }
+.card-front::after {
+  content:''; position:absolute; top:-8%; right:-8%; width:21.5%; aspect-ratio:1;
+  background:#fffbefbb; border-radius:50%; z-index:1; pointer-events:none;
+}
+.stamp { z-index:2; }
+.flight { position:absolute; color:var(--blue); width:30%; top:-4%; left:-29%; pointer-events:none; }
+.pet { position:absolute; left:51%; bottom:15%; width:13%; min-width:44px; height:19%; min-height:44px; color:#f56884; }
+.pet span { position:absolute; top:-42%; left:37%; font-size:clamp(22px,2.2vw,32px); opacity:0; text-shadow:0 2px #fff; }
+.pet.loved span { opacity:1; animation:heart 1.25s ease-out both; }
+@media(prefers-reduced-motion:no-preference) {
+  .card-body { transition:transform .65s var(--ease); }
+  .postcard { animation:arrive 1.1s var(--ease) backwards; }
+  .card-front:before { animation:tape .45s .5s var(--ease) backwards; }
+  .stamp { animation:print .45s .7s var(--ease) backwards; }
+  .trail { animation:dash 8s linear infinite; }
+  .plane { animation:float 4.2s ease-in-out infinite alternate; }
+  .gull { animation:wing 1.8s steps(3,end) infinite alternate; }
+  .flock { animation:glide 13s ease-in-out infinite alternate; }
+  .boat { animation:bob 6s steps(6) infinite alternate; }
+  .cat-tail { transform-origin:144px 166px; animation:tail 4s steps(4) infinite; }
+  .glint { animation:glitter 2.4s ease-in-out infinite alternate; }
+  .glint:nth-child(3n) { animation-delay:-1.2s; }
+  .glint:nth-child(2n) { animation-delay:-2s; }
+  .offscreen .card-body *, .flipped .coast * { animation-play-state:paused; }
+}
+@keyframes arrive { from { opacity:0; transform:translate(14%,6%) rotate(10deg); } }
+@keyframes tape { from { opacity:0; transform:translateY(-8px) rotate(-20deg); } }
+@keyframes print { from { opacity:0; transform:rotate(23deg) scale(1.6); } }
+@keyframes dash { to { stroke-dashoffset:-88; } }
+@keyframes float { to { transform:translate(-7px,5px); } }
+@keyframes glide { 0% { transform:translate(-7px,-2px); } 100% { transform:translate(14px,7px); } }
+@keyframes wing { from { transform:scaleY(1); } to { transform:scaleY(-.65); } }
+@keyframes bob { from { transform:translate(-4px,-1px); } to { transform:translate(2px,1px); } }
+@keyframes tail { 0%,50%,100% { transform:rotate(0); } 65% { transform:rotate(-16deg); } 74% { transform:rotate(-8deg); } 87% { transform:rotate(-18deg); } }
+@keyframes heart { 0% { opacity:0; transform:translateY(18px) scale(.6); } 25%,63% { opacity:1; } 100% { opacity:0; transform:translateY(-18px); } }
+@keyframes glitter { from { opacity:.1; } to { opacity:1; } }
+@media(max-width:1040px) {
+  .flight { top:-15%; left:-22%; width:26%; }
+  .stamp { right:-5%; }
+  .card-front::after { right:-4%; }
+  .card-caption .next-time span { display:none; }
+  .card-caption .next-time { min-width:32px; }
+  .message { padding:4% 2%; }
+  .message p { line-height:1.4; }
+}
+@media(max-width:740px) {
+  .postcard { width:95%; justify-self:center; }
+  .postcard::before { inset:-10% -6%; }
+  .flight { display:none; }
+  .hero .flight { display:block; width:68px; top:-52px; left:4%; }
+  .hero .card-body { transform:rotate(2.8deg); }
+  .hero .flipped .card-body { transform:rotate(-2.8deg) rotateY(180deg); }
+  .card-caption .next-time span { display:inline; }
+}
+@media(max-width:490px) {
+  .airmail { text-align:center; }
+  .card-caption .next-time span { display:none; }
+  .card-caption>span { font-size:clamp(.79rem,3.75vw,1.05rem); }
+  .card-caption button { font-size:.68rem; }
+  .message p { font-size:clamp(.73rem,3.45vw,.92rem); }
+  .message .signature,.message h3 { font-size:clamp(1.02rem,5vw,1.36rem); }
+  .message h3 { margin-bottom:4%; }
+  .message .signature { margin-top:3%; }
+}

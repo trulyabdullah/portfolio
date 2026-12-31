@@ -88,19 +88,18 @@ export function coast() {
   rect(94,102,4,2,20); rect(95,95,2,3,19);
   for(let i=0;i<20;i++) rect(roll(98),113+roll(6),1+roll(6),1,18);
 
-  function sail(x: number,y: number,n: number) {
-    line(x,y,x,y-n,12);
-    for(let i=0;i<n-2;i++){
-      const w=Math.round(i*0.53);
-      rect(x-w,y-n+1+i,w,1,8);rect(x+1,y-n+2+i,Math.floor(w*0.7),1,9);
-    }
-    rect(x-Math.floor(n/2),y,n,1,19);rect(x-3,y+1,6,1,8);
-    rect(x-2,y+3,4,1,17);
-  }
-  sail(162,122,14); sail(116,112,6);
-  for (const [x,y] of [[87,43],[101,51],[77,54]] as const) {
-    line(x-4,y-2,x,y,21); line(x,y,x+3,y-3,21); rect(x+3,y-3,2,1,21);
-  }
+  // Keep the sails and gulls independent of the background so they can move.
+  const boats = [[162,122,1],[116,112,0.52]].map(([x,y,scale]) =>
+    `<g transform="translate(${x} ${y}) scale(${scale})"><g class="boat">
+      <path fill="var(--p12)" d="M0 0v-14h1V0z"/>
+      <path fill="var(--p8)" d="M0-13v12h-7v-2h2v-3h2v-3h2v-4zM-3 1h6v1h-6z"/>
+      <path fill="var(--p9)" d="M1-11v10h5v-2H5v-3H3v-5z"/>
+      <path fill="var(--p19)" d="M-7 0h14v1H-7z"/>
+    </g></g>`).join('');
+  const birds = [[87,43],[101,51],[77,54]].map(([x,y]) =>
+    `<g transform="translate(${x} ${y})"><path class="gull" d="M-4-2h2v1h2v1h1v-1h1v-1h1v-1h2" fill="none" stroke="var(--p21)" /></g>`).join('');
+  const glitter = Array.from({ length: 26 }, (_, i) =>
+    `<path class="glint" fill="var(--p7)" d="M${60+i*31%121} ${115+i*13%27}h${2+i%5}v1h-${2+i%5}z"/>`).join('');
 
   // Power lines and weathered timber on the seafront.
   for (let k=0;k<3;k++) {
@@ -162,7 +161,6 @@ export function coast() {
     ' +#############', ' +#############', ' +#############', '  ############ ',
     '   ########### ',
   ];
-  line(144,164,153,166,30,3);line(153,166,159,164,30,3);line(159,164,161,160,30,2);
   cat.forEach((row,y) => [...row].forEach((p,x) => {
     if (p!==' ') rect(131+x,142+y,1,1,p==='+'?22:30);
   }));
@@ -179,5 +177,7 @@ export function coast() {
   });
   return `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true" shape-rendering="crispEdges">${
     paths.map((path,i)=>`<path fill="var(--p${i})" d="${path}"/>`).join('')
-  }</svg>`;
+  }${glitter}${boats}<g class="flock">${birds}</g>
+    <path class="cat-tail" fill="var(--p30)" d="M144 164h7v1h6v-2h2v-4h3v5h-2v3h-3v1h-7v-1h-6z"/>
+  </svg>`;
 }

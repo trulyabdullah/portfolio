@@ -1,0 +1,31 @@
+{
+  "year": 2026,
+  "through": "2026-12-30",
+  "draft": false,
+  "projects": [],
+  "games": null,
+  "contributions": null,
+  "episodes": null,
+  "chapters": null,
+  "technologies": [
+    {"name": "SVG paths for the room", "href": "/room/"},
+    {"name": "WebGL and Canvas for Tidal light", "href": "/lab/shader/"},
+    {"name": "D1 for the pixel wall", "href": "/community/#wall"}
+  ],
+  "milestones": [
+    {"date": "2026-12-29", "name": "Two browser sessions shared a drawing on the pixel wall."},
+    {"date": "2026-12-30", "name": "The room gained seven numbered links and a working desk lamp."}
+  ],
+  "discoveries": [
+    {"name": "Two searches can take 14 steps and visit different numbers of squares.", "href": "/garden/counting-visits/"}
+  ],
+  "mistakes": ["The reaction panel shared an attribute with the remote deck. A two-browser test caught the extra card."],
+  "goals": null,
+  "sources": {
+    "projects": "Only released entries in this portfolio’s project archive through 30 December. Lab prototypes are excluded.",
+    "games": null,
+    "contributions": null,
+    "episodes": null,
+    "chapters": null
+  }
+}

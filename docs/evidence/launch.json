@@ -1,0 +1,73 @@
+{
+  "scope": "Loopback HTTP, in-process Worker routes, local D1, simulated edge headers and Turnstile",
+  "startedAt": "2026-12-30T14:32:21.821Z",
+  "gitBase": "675b1e16132b9c46a7f8407b6f148c9faff5addc",
+  "dirty": true,
+  "productionAssetSHA256": "4aadd1e833e09dddf96647a73691d214bd1433a5b1d4d325bf206b79b94b7fbe",
+  "sourceSHA256": {
+    "worker": "230c9d7ba06002e94b21d57951ff5ca9ca9367f8fdfccfdf4adaebf6c4426a10",
+    "shared": "2ab13e6ff334626857d2e27fa553b4e14812cbdbd036c22b1c64cc698065fb45",
+    "migrations": "db5f5cfde49c910d1075a94e835e0d20085a9f064b238f559921557ec8863d21"
+  },
+  "publicURL": null,
+  "workerVersion": null,
+  "smoke": [
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html"
+    },
+    {
+      "method": "HEAD",
+      "path": "/resume.pdf",
+      "status": 200,
+      "contentType": "application/pdf"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json"
+    },
+    {
+      "method": "HEAD",
+      "path": "/this-page-should-not-exist/",
+      "status": 404,
+      "contentType": "text/html"
+    }
+  ],
+  "checks": [
+    "Production HTTP responses and content types",
+    "Writes and pairing initially disabled, public reads available",
+    "Contact, resume and 404 game on desktop",
+    "Contact, resume and 404 game on emulated phone",
+    "Deck available without a widget, pairing independently disabled",
+    "Rejected cross-origin, incorrect hostname, incorrect action and failed challenge",
+    "Private feedback in local D1 and pending guest entry hidden",
+    "Guest approval, cross-session visibility and removal",
+    "QR origin, matching codes, host approval and touch selection",
+    "Disconnect and expired invitation both deny access",
+    "Disable writes with credentials present and confirm draft retention and public reads"
+  ],
+  "localMigrations": [
+    "0001_initial.sql"
+  ],
+  "browser": {
+    "version": "159.0.8154.113",
+    "desktop": "1440x900",
+    "emulatedPhone": "390x844 touch",
+    "responses": {
+      "200": 152,
+      "201": 2,
+      "202": 2,
+      "404": 2,
+      "410": 3,
+      "503": 1
+    },
+    "unexpectedResponsesOrErrors": 0
+  },
+  "cleanup": "Verified no matching submissions or pairing sessions remain",
+  "status": "passed locally",
+  "finishedAt": "2026-12-30T14:32:37.936Z"
+}

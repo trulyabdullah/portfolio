@@ -1,0 +1,66 @@
+{
+  "year": 2026,
+  "through": "2026-12-27",
+  "draft": false,
+  "sample": true,
+  "projects": [],
+  "contributions": 427,
+  "episodes": 126,
+  "chapters": 341,
+  "games": [
+    "celeste"
+  ],
+  "technologies": [
+    {
+      "name": "SVG paths",
+      "href": "/lab/window-seat/"
+    },
+    {
+      "name": "Cloudflare D1",
+      "href": "/lab/pocket-remote/"
+    }
+  ],
+  "milestones": [
+    {
+      "date": "2026-05-14",
+      "name": "Filled the last page of my first sketchbook."
+    },
+    {
+      "date": "2026-10-02",
+      "name": "Finished a month of daily walks."
+    }
+  ],
+  "discoveries": [
+    {
+      "name": "Slow journeys in Frieren",
+      "href": "/shelf/#anime"
+    },
+    {
+      "name": "Late-night ink sketches"
+    }
+  ],
+  "mistakes": [
+    "I rewrote a working prototype twice before anyone tried it. Now I show the first rough version to a friend."
+  ],
+  "goals": [
+    {
+      "name": "Build a one-button game",
+      "href": "/personal/#game"
+    },
+    {
+      "name": "Take a sketchbook into the mountains",
+      "href": "/personal/#trip"
+    }
+  ],
+  "sources": {
+    "projects": "Sample project archive",
+    "contributions": {
+      "url": "https://github.com/trulyabdullah",
+      "captured": "2026-12-27",
+      "scope": "public"
+    },
+    "episodes": "Sample viewing log",
+    "chapters": "Sample reading log",
+    "games": "Sample completion log"
+  }
+}

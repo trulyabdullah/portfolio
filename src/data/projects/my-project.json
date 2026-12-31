@@ -1,0 +1,19 @@
+{
+    "draft": false,
+    "sample": true,
+    "title": "Next Chapter",
+    "date": "2026-12-27",
+    "status": "in progress",
+    "role": "Full-stack developer",
+    "skills": ["TypeScript", "React", "IndexedDB"],
+    "summary": "A manga tracker that remembers the last chapter you finished, even when you’re reading offline or rereading an old favourite.",
+    "caseStudy": {
+        "problem": "I stopped halfway through a long series and came back months later. I recognised the cover, but I had no idea which chapter to open.",
+        "constraints": "Saving a chapter should take one tap on a phone. The tracker needs to work on a train without a signal, and it shouldn’t require an account.",
+        "flow": ["Pick a series", "Mark a chapter as read", "Save to IndexedDB", "Update the reading shelf"],
+        "hardest": "What happens when I finish chapter 84, then go back to reread chapter 12? A single bookmark would send me to chapter 13 the next time I opened the series.",
+        "approach": "Each series keeps two bookmarks. One tracks the furthest chapter finished and the other remembers the most recent reading session. The shelf offers both choices when they differ.",
+        "outcome": "In the sample flow, the main button still says “Continue at 85” and a second link says “Resume reread at 13”. Both positions survive a reload on the same device.",
+        "lesson": "“Where did I stop?” and “How far did I get?” sound like the same question until you reread a series."
+    }
+}

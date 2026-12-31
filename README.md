@@ -7,8 +7,8 @@
 | Visual direction | Minimal with hidden depth. Professional by default, personal through exploration. |
 | Delivery | 10 focused days for one experienced developer with substantial coding assistance. Feature complete on day 8, release candidate on day 9, publicly verified on day 10. |
 | Operating budget | **$0 per month** on free plans, including a provider subdomain. No subscription, custom domain, paid API or paid hosting dependency. |
-| Implementation | Static HTML built with Vite and TypeScript, CSS, a Cloudflare Worker and D1. Add Turnstile before enabling public writes. |
-| Current state | Day 1 runs locally. No public deployment yet. The npm registry was unreachable and Astro was absent from the available packages, so the app uses Vite directly. Keep the current build unless a migration is agreed. |
+| Implementation | Static HTML built with Vite and TypeScript, CSS, a Cloudflare Worker and D1. Turnstile verifies pairing and community writes. |
+| Current state | Day 10 launch checks passed locally. The site remains unpublished. See [launch results and outstanding checks](docs/release.md#day-10-local-launch-checks). |
 
 [Start here](#start-here) · [10-day plan](#ten-day-build-plan) · [Design](#design-and-navigation) · [Features](#feature-contracts) · [Data](#content-and-data) · [API](#worker-and-database) · [Budget](#zero-cost-boundaries) · [Setup](#implementation-runbook) · [Release](#launch-and-rollback) · [Acceptance](#definition-of-done) · [Maintenance](#operating-the-site)
 
@@ -16,9 +16,41 @@
 
 **Local start.** With Node 24.15 or newer, run `npm ci` once after cloning. Use `npm start` to build, apply local D1 migrations and serve the portfolio at [localhost:8787](http://localhost:8787/). For CSS and HTML edits, `npm run dev` runs the frontend alone with hot reload.
 
-**Day 1 handoff.** The local homepage, light and dark themes, three interactive seaside scenes, custom 404, health endpoint and two-tab controller work. A clean install passed type checks, two unit tests, four Playwright checks and a Wrangler dry run. The controller is restricted to loopback. Real phone pairing, explicit device approval and production controls belong to day 5. Account quotas still need verification after sign-in.
+**Day 2 handoff.** The homepage has an interactive postcard, light and dark themes, a motion toggle and the owner’s “More projects on the way” cat. Work shows one FILO internship. About links skills to examples and has a filterable timeline. Hire includes email, copy, print and a local one-page résumé draft. Review or replace `public/resume.pdf` before launch. Keep the owner’s original private PDF outside the site.
 
-**Next task.** Begin day 2 with the project pages and skills evidence. The owner chose “Full-stack developer”. Confirm the email, résumé, dates and public project links before showing them. Preserve the current working tree, keep one lockfile and update this section in place. Keep personal data and secrets out of logs. Do not force-push, publish a new repository, purchase a domain or enable billing.
+**Add work.** Run `npm run project -- "Project Name"` to create an unpublished record. Follow [the project workflow](#adding-a-project) to publish it locally. The deck and controller include the same visible projects and Lab experiments.
+
+**Day 3 handoff.** Open `/personal/` or `/blog/` to explore the new sections. Vite renders these pages from JSON using `src/layouts/`. For examples, filters, draft handling and the recap command see [editing the journal](#editing-the-journal). The local build deliberately includes sample data. Do not deploy its `dist/` folder.
+
+**Day 4 handoff · D1–D9.** Open the magnifying glass or press Ctrl+K / ⌘K. Search for a page or action, move with the arrow keys and press Enter. Escape restores focus. Press `?` for the shortcut guide and opt-out. The footer has Appearance, Shortcuts and Under the hood controls. Long articles and notes show progress through the prose. System, light and dark themes support blue, forest and plum. The motion switch and device preference also cover navigation and demo playback.
+
+**Search and history.** Try `/search/?q=postcard`. Vite serves and builds `/search-index.json` from the visible routes and filtered writing in `src/data/search.ts`. Only opening the palette or running a search requests the index. The palette remembers up to eight distinct page paths on this browser. It skips queries, fragments, search, the remote and missing pages. Choose Clear history to remove them.
+
+**Try the demos · A6, B1, L5.** At `/projects/portfolio/` inspect the Window Seat card, preview plum ink and an easing curve, reset, then press Escape. The inspector uses reviewed snippets in `src/data/inspections.ts`. At `/lab/pathfinding/` move walls with a tap or arrow keys and Space. Compare breadth-first search with A*, step through visits, open the link to a grid and reset it. Both algorithms take 14 steps on the starting grid. Breadth-first visits 48 cells and A* visits 31.
+
+**Day 4 checks.** The Vite build, TypeScript checks, 9 unit tests and 24 Playwright tests passed locally with Chrome and Wrangler. Layout checks covered 320–1440 px. Staging and production builds excluded fixtures, and their search indexes omitted private routes. Physical devices and other browser engines still need testing.
+
+**Day 5 handoff · B2.** Open [Pocket Remote](http://localhost:8787/lab/pocket-remote/) through `npm start`. Choose **Use my phone**, then **Open controller** on the same computer. Compare the six digits and approve in the original tab. Select a project, step forward or back, and toggle details. Return to the original tab to see changes. Hidden tabs pause reads. Disconnect from either screen or let the two-minute session expire. The deck also works without pairing.
+
+**Day 5 checks.** TypeScript, the build, 9 unit tests and 30 Playwright tests passed locally. The automated pairing tests use a test-only Siteverify response and real local D1. They decode the QR into an isolated browser, race two claims, test approval and rejection, and check credentials, order, expiry, throttling, retry timing and disconnect. A separate two-tab run used Cloudflare’s live test widget and Siteverify. A local cleanup check removed 505 expired records in two batches and retained a live pair. Staging and production builds had matching deck lists and excluded local fixtures. The local QR points to localhost. Physical pairing across networks still needs an approved HTTPS test deployment and a real widget.
+
+**Day 6 handoff · E1–E6.** Open [Community](http://localhost:8787/community/), [Guestbook](http://localhost:8787/guestbook/) and [Privacy](http://localhost:8787/privacy/) from More. Reactions appear below each project and experiment. Each write loads Turnstile on demand. Use `npm start` for API access. Static preview alone shows unavailable states. A local map contribution can fail when the edge supplies no usable country. The browser tests supply a country only in their isolated Worker. See [Owner moderation](#owner-moderation) for publication and takedown.
+
+**Day 7 handoff · B4 and L1–L7.** Open the [Lab](http://localhost:8787/lab/). Try the same seed with both sorts, move the particle ring with arrow keys, flood an island, change the shader preset, block the cat’s route, reveal the optical guides and increase the title weight for “orbit”. Open the preset link to share the settings. The animated tools start paused. With reduced motion, use Step. To repeat the phone-width measurements, run `node scripts/profile-lab.mjs` while the local preview is running.
+
+**Day 6 and 7 checks.** The local build, TypeScript checks, 14 unit tests and 42 Playwright tests passed. Two browser sessions checked moderation, feedback isolation and wall updates. Tests exercised pagination, failed delivery, the map threshold, duplicate votes, cleanup and the emergency switches. A separate test used Cloudflare’s live test widget with the isolated local database. Staging and production builds excluded local samples and matched the deck on both screens. The Cloudflare CLI login was available. Remote configuration, quotas, production verification and real devices still need checking.
+
+**Phone simulation.** Chrome used a 390 × 844 touch viewport and 4× CPU throttling. A local run measured 95th-percentile animation callback times of 8.4–25.4 ms and slider handler times of 8.7–19.6 ms across the seven tools. The terrain uses a 120 × 66 height grid. These are short JavaScript measurements on this computer. They exclude presentation time and vary with load. The layout checks also covered 320 px. Run the same walkthrough on a physical phone before release.
+
+**Day 8 handoff · B3 and F1–F9.** Open the lit window in the home illustration or choose [Room](http://localhost:8787/room/) under More. The seven objects also have ordinary links below the scene. The lamp changes the light. Try **Do not press**, or focus the pad and enter ↑ ↑ → ↓ ← ↑ within eight seconds. Escape exits retro and stops active effects. The cat can visit after the room is found. Dismiss it or manage effects in Appearance.
+
+Type `terminal` or `badges` in the command palette and press Enter. The terminal only recognizes its six built-in commands. Badges stay on this device. In the [Lab](http://localhost:8787/lab/), try Gravity or opt in to the monogram, then leave the page idle for 90 seconds. The [404 game](http://localhost:8787/missing-page/) lasts 20 seconds. Use arrows or touch. The Privacy page clears saved preferences, badges, unlocks and cat visits.
+
+**Day 9 handoff · Local rehearsal.** Use `npm run rehearse` to generate isolated staging and production builds under `.wrangler/rc/`. These use reserved hostnames, disabled writes and no live widget keys. The public-content builds omit samples and include a debugging article, a thought, two linked notes and a 2026 project recap. The room opens project-based alternatives when the personal collection is absent. Local sample pages remain available with `npm start`. See [the release record](docs/release.md) for the checks, commands and scope.
+
+**Day 10 handoff · Local launch checks.** The [Pocket Remote](http://localhost:8787/lab/pocket-remote/) controller now handles another invitation in the same tab after a session ends. The [launch rehearsal](#local-launch-rehearsal) covers both release switches, the four HTTP checks, downloads, moderation, private feedback, QR pairing and expiry. The [release record](docs/release.md#day-10-local-launch-checks) identifies the tested build.
+
+**Next task.** Keep the candidate local until the owner approves publication. Verify the résumé, public contact and project-based copy. Add reviewed personal material when supplied. The next release step requires separate Cloudflare targets, real widget credentials, an approved HTTPS rehearsal and physical laptop-to-phone pairing across networks. Preserve the working tree, keep one lockfile and keep personal data and secrets out of logs. Do not force-push, publish a new repository, purchase a domain or enable billing.
 
 The owner chose the feature list and design direction. The architecture, visual details, interaction limits and estimates below are proposed implementation decisions. Keep every listed feature in the release. A smaller working interaction is acceptable. A decorative button, fake live counter, empty page or “coming soon” card fails acceptance.
 
@@ -193,7 +225,7 @@ Use one small controller with explicit opt-outs. All effects must stop on Escape
 
 ### How the pieces fit
 
-1. **Build once.** Vite combines the page templates with a shared layout, validated content and lightweight browser scripts. Extend the build to generate the search index, project allowlist, RSS feed and sitemap as content is added.
+1. **Build once.** Vite combines the page templates with a shared layout, validated content and lightweight browser scripts. It emits the search index, `/project-deck.json` and, when posts exist, an RSS feed. The Worker checks the deck’s target and allowed slugs against this build. The sitemap is still to come.
 2. **Serve the work directly.** Cloudflare Workers Static Assets handles the HTML, images, fonts, CSS, scripts and PDF. A normal visit to a hiring page requires zero API requests. Missing routes get an actual HTTP 404.
 3. **Add interactivity on demand.** TypeScript handles local settings, overlays, QR generation, Canvas and WebGL. Lazy-load the current tool only. Use CSS and native browser APIs for transitions and dialogs. No global application framework is necessary.
 4. **Keep public writes separate.** A small Worker handles `/api/*`, validates inputs and calls D1 through a binding. Only the server can write to D1. Use Turnstile on public submissions. Moderation happens via the owner’s authenticated Cloudflare dashboard.
@@ -203,7 +235,7 @@ Use one small controller with explicit opt-outs. All effects must stop on Escape
 | Path | Owns |
 | --- | --- |
 | `index.html`, `404.html`, `remote/index.html`, `src/layouts/` | Page templates and shared shell. Register entries in `src/data/navigation.ts` for the Vite build. |
-| `src/data/schema.ts`, `src/data/content.ts` | Zod schemas and verified content. Add editorial collections under `src/content/` when needed. |
+| `src/data/schema.ts`, `src/data/content.ts`, `src/data/journal.ts`, `src/data/years.ts` | Validated profile, project, writing, personal and annual data. |
 | `src/data/`, `src/assets/` | Public profile, timeline, shelves, Now, gear, goals, Wrapped, navigation, artwork and optimized image sources |
 | `src/components/`, `src/styles/` | Accessible UI, theme tokens, typography, focus rules, responsive layouts and print styles |
 | `src/scripts/`, `src/lab/`, `src/demos/` | Browser enhancements, experiments, project demos and effect cleanup |
@@ -221,27 +253,28 @@ Validate content with Zod before rendering static HTML. Derive one published set
 | Entity | Required fields and invariants |
 | --- | --- |
 | Profile | `name, role, bio, email, availability, links, resumePath`. Validate protocols. Use the owner’s preferred public address. |
-| Project | `slug, title, summary, status, role, skills[], featured, draft`. Require `demoId` for featured work, `shippedAt` for released work, and at least one evidence link or working demo. Markdown supplies the case study. |
+| Project | The JSON filename gives the slug. Each record has `title, date, summary, status, role, skills[], draft` and at least one of `caseStudy`, `source` or `live`. Reserve `demoId` for built-in demos and the `portfolio` slug for the inspector case study. |
 | Timeline | `id, kind, title, organization, start, end, summary, evidence[]`. Ongoing end may be null. Validate date order. |
 | Blog, garden, thought | `slug, title, publishedAt, updatedAt, tags[], draft` and body. Garden adds `related[]` and `maturity`. Short thoughts may use a generated title from their opening words. |
 | Shelf and personal | Stable ID, category, display name, status, personal note, optional progress, dates, allowed image and external link. Store Now snapshots by date. Record setup, gallery and goals in separate small arrays. |
 | Year | `year, through, draft, projects[], contributions, episodes, chapters, games[], technologies[], milestones[], discoveries[], mistakes[], goals[], sources`. Use unique IDs and non-negative integers for counts. |
 
-Example project front matter for a draft. Publish it only after the described work exists.
+### Editing the journal
 
-```yaml
----
-slug: pathfinding-lab
-title: How two algorithms find a path
-summary: Draw a barrier and compare how much of the grid each search explores.
-status: prototype
-role: Design and implementation
-skills: [typescript, algorithms, canvas]
-featured: true
-demoId: pathfinding
-draft: true
----
-```
+- **Personal.** Replace the sample entries in `src/data/personal.json`. The sections share one `sample` flag. Review all entries, including activity, before setting it to `false`. Use stable IDs. Gallery entries take either an original `scene` or a `src` under `/images/` with alt text and a caption. Remove location metadata before adding any real photos to `public/images/`. Files under `public/` are always copied to the build.
+- **Writing.** In `src/data/writing.json` add a `post`, `thought` or `note` with a unique slug, tags, ISO dates and body. Set `draft` to `true` while editing. The article renderer supports blank lines between paragraphs, `## ` headings and fenced code. It escapes raw HTML. Notes use `related` for outgoing links and generate backlinks automatically. A public note must reference public notes. Set both `draft` and `sample` to `false` for a finished entry.
+- **Wrapped.** Run `npm run year -- 2026` to create `src/data/years/2026.json` once. The command leaves existing files alone. It counts released projects and dated activity, ignores sample activity and uses the India calendar. Log increments rather than lifetime totals. A completion uses a Games shelf ID. Add sources and reflections, leave untracked fields as `null`, then set `draft` to `false`. An owner file takes precedence over a matching local fixture in `src/data/years/samples/`, even while it is a draft.
+- **Preview.** Restart `npm start` to refresh generated pages. Drafts are excluded everywhere. Local sample content is omitted when `SITE_TARGET` is set to `staging` or `production`. For either target, set `SITE_ORIGIN` to the correct HTTPS origin if publishing posts. The RSS feed lives at `/rss.xml` when posts exist. Navigation hides sections with no visible entries.
+
+### Adding a project
+
+The sample in `src/data/projects/my-project.json` is fictional. The default local preview shows it with a Sample project label. Builds with `SITE_TARGET=staging` or `SITE_TARGET=production` omit it. Set `"draft": true` to hide it locally too, or replace the example and remove `"sample": true` once the details are yours.
+
+1. Run `npm run project -- "Reading Log"` from the repo root. This creates `src/data/projects/reading-log.json` with `"draft": true`. Use a different title for each project.
+2. Edit the title, summary, role, skills and date (`YYYY-MM-DD`). Pick `in progress`, `prototype` or `released` for the status. Use the first release date for released work.
+3. Complete the case study, including at least two steps in `flow`. You can remove the entire `caseStudy` property when you have a `source` or `live` URL. Both URLs accept HTTP or HTTPS. Add `"featured": true` with a working `live` demo to prioritize a project on the homepage.
+4. Optionally save a cover under `public/images/` and add `"cover": "/images/reading-log.webp"`. PNG, JPEG, WebP and AVIF are supported.
+5. Set `"draft": false` and restart `npm start`. Check `/projects/reading-log/`, Work, About and the timeline. The homepage and Hire show up to two samples. There is no separate registration step or automatic deployment.
 
 Reject duplicate slugs, missing demo IDs, broken note references, unapproved external protocols and malformed media metadata. Generate a small JSON allowlist of published project slugs for the Worker during the same build. Check the actual output for missing PDFs, accidental test data, dead internal links and exposed keys. Never bundle raw repository folders into client scripts.
 
@@ -339,6 +372,35 @@ Cap incoming JSON at 8 KiB while reading, enforce the expected content type, rej
 4. **Synchronize.** Send the ID in `X-Pair-ID` and the role-specific credential in `Authorization: Bearer …`. Only the host polls once per second while visible, with at most one request in flight. The phone checks once per two seconds while waiting and stops polling once approved. Give it the published deck order locally. Each action submits the absolute selected slug, details flag and increasing integer sequence. Authorize the phone and update only where `state='active' AND seq < ? AND expires_at > ?`. Reject invalid slugs and stale actions. The host renders the newest state. Never send remote HTML, URLs, keyboard events or arbitrary commands.
 5. **End.** Close on explicit disconnect, enforce a 120-second lifetime from creation on every request and reject stale credentials even before cleanup. On hidden tabs pause reads. On connection loss back off to 2, 4 and 8 seconds, stop at expiry and offer a fresh QR. Keep the local project deck usable. Do not depend on unload events to invalidate a session.
 
+### Owner moderation
+
+Use the authenticated D1 console for the intended database. Keep the queue private. Query metadata first and open one record at a time. Treat all visitor input as plain text. Never copy it into SQL commands, logs or public issue reports. The receipt is the row ID. Use the matching ID in place of `RECEIPT` and run only the statement for the intended action.
+
+```sql
+SELECT id, kind, datetime(created_at,'unixepoch') AS submitted
+FROM submissions WHERE status='pending' ORDER BY created_at LIMIT 20;
+SELECT kind, alias, body FROM submissions WHERE id='RECEIPT' AND status='pending';
+
+-- Publish a guest note after reviewing the name and body.
+UPDATE submissions SET status='approved'
+WHERE id='RECEIPT' AND kind='guest' AND status='pending';
+
+-- Replace the sample answer with your own plain text, doubling apostrophes.
+UPDATE submissions SET answer='Your answer', status='approved'
+WHERE id='RECEIPT' AND kind='ama' AND status='pending';
+
+-- Reject a pending item or remove one reported record.
+UPDATE submissions SET status='rejected' WHERE id='RECEIPT' AND status='pending';
+DELETE FROM submissions WHERE id='RECEIPT';
+
+-- Example only. Replace both coordinates with the reported square, from 0 to 31.
+DELETE FROM pixels WHERE x=16 AND y=15;
+```
+
+Feedback stays private. Leave it pending for automatic cleanup or delete it sooner. Check the affected row count, then refresh the public page. The hourly job processes up to 500 rows per category per run. Its age limits start at submission. Large backlogs can take multiple runs. Aggregate votes survive digest cleanup.
+
+The [Natural Earth source](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_admin_0_countries.geojson) is version 5.1.2 at 1:50m. To rebuild the checked-in SVG, pass that local GeoJSON file to `node scripts/map.mjs`. The country list also covers territories too small to appear on the simplified map.
+
 ### Security, moderation and privacy
 
 - Match POST `Origin` exactly against the configured origin. Serve APIs on the same origin with no wildcard CORS. Fail closed if required secrets or bindings are missing. Allow only expected HTTP verbs.
@@ -393,12 +455,12 @@ npm ci
 npm start
 ```
 
-Open the local site, choose **Open controller** under Pocket Remote, select **Night** in the second tab and return to the original tab. The scene should change. Stop the server with Ctrl+C. Restart after editing the static pages or use `npm run dev` for frontend work.
+Follow the Day 5 walkthrough above. Pairing needs the local Worker and an internet connection for the Turnstile test widget. Stop the server with Ctrl+C. Restart after editing the static pages or use `npm run dev` for frontend work.
 
 - Keep schemas and route metadata in `src/data/`. The shared layout is `src/layouts/site.html`. `vite.config.ts` inserts escaped data and build-time SVG into the pages.
 - `npm run check` checks the browser and Worker projects separately. `npm test` uses Node’s built-in test runner. `npm run e2e` builds the site, migrates a separate local database and starts an isolated Worker for Playwright. If no compatible Chrome installation is present, run `npx playwright install chromium` first.
 - Keep Worker routes and scheduled tasks in `worker/`. See [asset routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) and [static 404 handling](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/). Local migrations live under `migrations/`.
-- **Later release work.** Implement the year generator, public content checks and `build:staging` and `build:production` scripts before using the release commands below. Choose the correct `SITE_TARGET` in each build. Reject draft data, broken links, test secrets and invalid origins. Never deploy the local preview API.
+- **Build checks.** `npm run build:staging` and `npm run build:production` require both real target configurations, validate their separation and build into `dist/`. Use `npm run rehearse` for local-only checks. It keeps its output separate from `dist/`. Never deploy a local or offline build.
 
 
 ### 2. Configure the Worker and targets
@@ -424,6 +486,9 @@ Use this local `wrangler.jsonc` template. The zero UUID is local-only. The local
     "SITE_ORIGIN": "http://localhost:8787",
     "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
     "WRITES_ENABLED": "true",
+    "COMMUNITY_ENABLED": "true",
+    "PIXELS_ENABLED": "true",
+    "MAP_ENABLED": "true",
     "PAIR_ENABLED": "true"
   },
   "d1_databases": [
@@ -442,7 +507,7 @@ Use this local `wrangler.jsonc` template. The zero UUID is local-only. The local
 }
 ```
 
-- Keep local `.dev.vars` untracked. Set `TURNSTILE_SECRET` to Cloudflare’s [local testing secret](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) and `RATE_SALT` to an independent random value. Test keys produce synthetic hostname and action data. Accept those special responses only in explicitly local mode on loopback. Remote builds must reject dummy values. Use an actual test widget for real hostname and action checks.
+- Keep local `.dev.vars` untracked. Before `npm run preview`, `scripts/local-pair.mjs` creates the file if absent, using Cloudflare’s [local testing secret](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) and a random 32-byte salt. If the file already exists, keep it and supply `TURNSTILE_SECRET` and `RATE_SALT` there. Only local loopback requests can use the test hostname response with a missing action. Use real widgets for staging and production hostname and action checks.
 - Create separate `wrangler.staging.jsonc` and `wrangler.production.jsonc` from this template. Use unique Worker names, `workers_dev: true`, different real D1 IDs and names, separate rate-limit namespace IDs, the correct `APP_ENV`, exact HTTPS origin without trailing slash and distinct public widget sitekeys. Initially set both switches to the string `"false"`. Compare strings explicitly. Keep staging public-safe, unlinked and `noindex`. Set `preview_urls` to false if preview deployments are unnecessary.
 - In `vite.config.ts` select one configuration using an allowlist of `SITE_TARGET` values defaulting to local. Expose only the origin and public sitekey to browser code. Never import an entire configuration object into a client bundle. The Worker should type-check both secret bindings explicitly even when `.dev.vars` is absent on a fresh machine. Validate target, canonical URLs and all bindings before remote commands. Never deploy the local config.
 - [Turnstile hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/) takes the hostname alone. Register the actual Worker hostname without scheme or path. Keep the corresponding secret in the correct Worker. Review [CSP instructions](https://developers.cloudflare.com/turnstile/reference/content-security-policy/) and [secret handling](https://developers.cloudflare.com/workers/configuration/secrets/).
@@ -470,6 +535,17 @@ curl.exe -I http://localhost:8787/this-page-should-not-exist/
 Expect 200 HTML, 200 PDF, 200 JSON and 404 HTML respectively after implementation. Inspect `dist/`, verify the generated search index excludes drafts and make sure a fresh clone succeeds with `npm ci` followed by the same build and tests.
 
 ## Launch and rollback
+
+### Local launch rehearsal
+
+Run these commands from the project root with the dependencies and Chrome or Playwright Chromium installed.
+
+```powershell
+npm run check:launch
+npm run check:rollback
+```
+
+The first command rebuilds both offline targets, applies migrations to an isolated local D1 database and tests the production candidate. It uses a loopback server and two signed-out browser sessions. It simulates the HTTPS origin, edge headers and Turnstile, and changes feature switches only in memory. The saved builds keep writes and pairing disabled. Check the exit code and the timestamp in `.wrangler/rc/launch/checks.json`. The second command exercises recovery with a separate local staging database.
 
 ### First deployment
 
@@ -533,7 +609,7 @@ npx wrangler deployments list --config wrangler.production.jsonc
 
 ### Recovery
 
-- **Abuse or service trouble.** Set `PAIR_ENABLED` or `WRITES_ENABLED` to `"false"` in the affected target, rebuild for that target and deploy. The first disables sessions. The second disables new public writes and pairing. Ensure public content, résumé and email work when every API fails. Provide a separate emergency route guard or static message for a wall that needs moderation.
+- **Abuse or service trouble.** Set `PIXELS_ENABLED` or `MAP_ENABLED` to `"false"` to suspend that feature’s reads and writes. `COMMUNITY_ENABLED` controls all six features. `PAIR_ENABLED` controls pairing. `WRITES_ENABLED` disables public writes and pairing while keeping community reads available. Rebuild and deploy for the affected target with authorization. Verify the hiring pages, résumé and email remain usable during the outage.
 - **Bad code or broken assets.** Use [Worker rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) in the dashboard or `npx wrangler rollback <known-good-version-id> --config wrangler.production.jsonc` with the recorded compatible version. If the platform cannot restore that version, rebuild and redeploy the last compatible commit. Recheck assets, keys, bindings and the hiring path.
 - **Database error.** A Worker rollback does not undo D1 changes. Prefer additive migrations and a reviewed forward repair. Retain old columns until the rollback window closes. Stop writes and preserve a private backup before any destructive repair. Free D1 offers a seven-day [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) window. Restoring overwrites data and can lose subsequent messages. Require owner approval for a restore and verify records afterward.
 - **Exposed secret.** Disable affected actions, rotate the secret on the correct target, remove it from accessible builds or history as appropriate and retest. Never include secret values in the incident log.
@@ -570,7 +646,7 @@ Treat the following as release gates. Record a result, device or command and evi
 
 | When | Owner workflow |
 | --- | --- |
-| Publish an article or project | Add Markdown and approved media, fill its schema, preview locally, switch off draft, validate links and evidence, run tests, build for production and deploy the tested revision. |
+| Publish an article or project | Add [writing](#editing-the-journal) or [project JSON](#adding-a-project) and approved media, preview locally, switch off draft, validate links and evidence, run tests, build for production and deploy the tested revision. |
 | Update personal pages | Edit the relevant JSON, add a date and rebuild. Reuse stable IDs to preserve links and historical records. No database migration is needed for editorial updates. |
 | Review community data | Check the authenticated D1 console regularly, especially after sharing the site. Process guestbook and AMA entries, remove spam, read private feedback and review abuse reports. |
 | Check costs and health | Inspect Cloudflare usage and error rates after launches, weekly during the first month and monthly thereafter. Recheck free-plan terms, backups, retention, contact links, PDF and dependency updates. |

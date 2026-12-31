@@ -1,0 +1,212 @@
+[
+  {
+    "kind": "post",
+    "slug": "the-spare-card",
+    "title": "The extra card in Pocket Remote",
+    "tags": ["debugging", "typescript"],
+    "publishedAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "draft": false,
+    "body": "A vote button broke the Previous button in Pocket Remote. The phone still connected. The QR code still worked. Then the deck got stuck on Pathfinding.\n\n## The clue on the laptop\n\nThe browser test paired two screens, moved through the deck and opened the details for Pathfinding. It then clicked Previous on the laptop. The first portfolio card should have appeared. Five seconds later, the test was still looking at the cat and the paper plane.\n\n## One attribute, two jobs\n\nThe deck built its list from every element carrying a data-project attribute. The reaction panel had just gained that attribute so it could submit a vote for the right project. To the deck, the panel looked like one more slide.\n\nThe renderer expected each slide to contain a detail panel. It reached the reactions, tried to update a missing element and stopped partway through the change. Reconnecting the phone would have produced the same list.\n\n## Give the vote its own address\n\nThe reaction panel now uses data-reaction-project. The deck still reads data-project. The same browser test can step back to the portfolio card and wait for another poll without losing its place.\n\nA useful check when a control breaks after adding a feature elsewhere on a page is to count the elements its selector actually returns. In this case the unexpected last element explained the whole failure."
+  },
+  {
+    "kind": "thought",
+    "slug": "one-square",
+    "title": "One square at a time",
+    "tags": ["interaction"],
+    "publishedAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "draft": false,
+    "body": "A finger covers several squares on the pixel wall. Moving the selection and saving the colour are separate actions, so you can lift your finger and check the square first."
+  },
+  {
+    "kind": "note",
+    "slug": "counting-visits",
+    "title": "Counting visits on a grid",
+    "tags": ["algorithms"],
+    "maturity": "Working example",
+    "related": ["same-course"],
+    "publishedAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "draft": false,
+    "body": "On the starting Lab grid, breadth-first search inspects 48 squares and A* inspects 31. Both routes take 14 steps. Counting a square when the algorithm takes it off the queue keeps the comparison independent of animation speed."
+  },
+  {
+    "kind": "note",
+    "slug": "same-course",
+    "title": "Give both searches the same walls",
+    "tags": ["algorithms"],
+    "maturity": "Working example",
+    "related": ["counting-visits"],
+    "publishedAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "draft": false,
+    "body": "A link to a pathfinding preset carries the wall positions and the selected method. Open it twice, choose a different method in each tab and compare the counts. Surround the goal and both searches have to exhaust the reachable squares."
+  },
+  {
+    "kind": "post",
+    "slug": "a-sky-in-thirty-colours",
+    "title": "How I packed three skies into one postcard",
+    "tags": [
+      "svg",
+      "design"
+    ],
+    "publishedAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "sample": true,
+    "draft": false,
+    "body": "I wanted the sky on my homepage to change at the press of a button. The easy part was drawing a sunset. The hard part was giving the little black cat a place to sit before the JavaScript arrived.\n\n## Start with the window\n\nI drew the scene on a 240 by 184 grid. I gave each colour a number, then asked the drawing routine to paint those numbers into the grid. The scene became a map of which colour belongs where.\n\nThe obvious first draft would create an element for every square. That’s 44,160 squares for one small view of the sea.\n\n## A row at a time\n\nMost of the sky is made of long stretches of the same blue. A run of eighty pixels can become a single horizontal line. The trick is remembering where each run starts.\n\n```ts\nfunction runs(row: number[]) {\n  const spans = [];\n  for (let x = 0; x < row.length;) {\n    const start = x;\n    const ink = row[x++];\n    while (x < row.length && row[x] === ink) x++;\n    spans.push({ start, width: x - start, ink });\n  }\n  return spans;\n}\n```\n\n## Change the light\n\nThe browser receives paths and a handful of CSS variables. When the visitor picks sunset, I swap the palette. The horizon stays put. The shape of every cloud stays put. The entire scene feels different anyway.\n\nIf you try the postcard, watch the reflection under the sun. That was the first thing I had to recolour before the sky felt believable."
+  },
+  {
+    "kind": "post",
+    "slug": "two-bookmarks",
+    "title": "Why my reading tracker needs two bookmarks",
+    "tags": [
+      "design",
+      "reading"
+    ],
+    "publishedAt": "2026-12-11",
+    "updatedAt": "2026-12-11",
+    "sample": true,
+    "draft": false,
+    "body": "Chapter 84 was the last chapter I finished. Chapter 12 was the last chapter I opened. Both statements were true, and my reading tracker could only remember one.\n\n## A small test\n\nI asked a friend to reread an early scene and then continue the story. The next morning, chapter 13 was waiting for them. They wanted 85.\n\n## Separate the two actions\n\nI sketched two buttons. The bigger one continues the story. The smaller one returns to the reread. When the locations match, the second button disappears.\n\nA tiny bit of extra state let me take a whole settings screen out of the sketch."
+  },
+  {
+    "kind": "post",
+    "slug": "lost-in-a-tab",
+    "title": "The controller that fell asleep",
+    "tags": [
+      "web",
+      "testing"
+    ],
+    "publishedAt": "2026-11-28",
+    "updatedAt": "2026-11-28",
+    "sample": true,
+    "draft": false,
+    "body": "I had two tabs open. The controller said “Night selected”. The postcard was still bright blue.\n\n## A quiet browser\n\nThe postcard only checks for changes while it is visible. That makes sense when the user has left the page, but the test had put the other tab in front.\n\n## Recreate the handoff\n\nI brought the host back to the front before checking the sky. Then I waited for the actual colour state to change. A fixed delay would have hidden exactly the behaviour I wanted to check.\n\nI kept the two-tab version as a reminder to test what the person sees on both sides of a handoff."
+  },
+  {
+    "kind": "post",
+    "slug": "keeping-a-bug-diary",
+    "title": "The smallest useful bug diary",
+    "tags": [
+      "testing",
+      "notes"
+    ],
+    "publishedAt": "2026-10-03",
+    "updatedAt": "2026-10-03",
+    "sample": true,
+    "draft": false,
+    "body": "I used to save a screenshot of every interesting failure. A week later I had a collection of error messages and no memory of what I was doing.\n\n## Three lines\n\nNow I write down the last action, what I expected and what happened. If I can repeat the failure, I add one more line about the smallest change that makes it disappear.\n\n## Give it a second life\n\nThe next time I start a related feature, I look for the old note. When one of those lines turns into a regression test, I link the two together."
+  },
+  {
+    "kind": "thought",
+    "slug": "ferry",
+    "title": "Last ferry",
+    "tags": [
+      "design"
+    ],
+    "publishedAt": "2026-12-23",
+    "updatedAt": "2026-12-23",
+    "sample": true,
+    "draft": false,
+    "body": "I moved the boat two pixels to the left and suddenly it looked like it was going somewhere."
+  },
+  {
+    "kind": "thought",
+    "slug": "long-walk",
+    "title": "Long walk",
+    "tags": [
+      "reading"
+    ],
+    "publishedAt": "2026-12-07",
+    "updatedAt": "2026-12-07",
+    "sample": true,
+    "draft": false,
+    "body": "The ideal chapter length is exactly one metro ride. I have yet to find a book that agrees with my station."
+  },
+  {
+    "kind": "thought",
+    "slug": "quiet",
+    "title": "Quiet interfaces",
+    "tags": [
+      "design"
+    ],
+    "publishedAt": "2026-11-18",
+    "updatedAt": "2026-11-18",
+    "sample": true,
+    "draft": false,
+    "body": "My favourite part of a good animation is the moment it knows to stop."
+  },
+  {
+    "kind": "note",
+    "slug": "palette",
+    "title": "A palette is a set of roles",
+    "tags": [
+      "svg",
+      "design"
+    ],
+    "publishedAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "sample": true,
+    "draft": false,
+    "body": "Name a colour for what it does in a drawing. “Sun reflection” still makes sense when bright yellow turns into silver at night.\n\n## Try it\n\nTake a daytime drawing and give the horizon, shadow and reflection their own variables. Change just those three and see where the illusion breaks.",
+    "related": [
+      "motion",
+      "runs"
+    ],
+    "maturity": "Evergreen"
+  },
+  {
+    "kind": "note",
+    "slug": "runs",
+    "title": "Run-length encoding for skies",
+    "tags": [
+      "svg",
+      "algorithms"
+    ],
+    "publishedAt": "2026-12-20",
+    "updatedAt": "2026-12-20",
+    "sample": true,
+    "draft": false,
+    "body": "Group adjacent pixels with the same colour. A line of blue sky becomes one starting point, one length and one colour.\n\nA noisy texture is a good counterexample. Every change in colour starts a new run.",
+    "related": [
+      "palette"
+    ],
+    "maturity": "Growing"
+  },
+  {
+    "kind": "note",
+    "slug": "motion",
+    "title": "When motion should stop",
+    "tags": [
+      "design",
+      "web"
+    ],
+    "publishedAt": "2026-12-02",
+    "updatedAt": "2026-12-02",
+    "sample": true,
+    "draft": false,
+    "body": "Two useful signals are a hidden tab and a scene that has scrolled out of view. Both can pause a decorative loop. A visitor’s explicit motion preference comes first.",
+    "related": [
+      "visibility"
+    ],
+    "maturity": "Growing"
+  },
+  {
+    "kind": "note",
+    "slug": "visibility",
+    "title": "Which tab is watching?",
+    "tags": [
+      "testing",
+      "web"
+    ],
+    "publishedAt": "2026-11-23",
+    "updatedAt": "2026-11-23",
+    "sample": true,
+    "draft": false,
+    "body": "Check the visibility of the document that owns a timer. Switch tabs during a test and look for a stale response when you come back.",
+    "related": [],
+    "maturity": "Seed"
+  }
+]

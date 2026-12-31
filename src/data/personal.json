@@ -1,0 +1,265 @@
+{
+  "sample": true,
+  "updated": "2026-12-27",
+  "now": [
+    {
+      "date": "2026-12-27",
+      "building": "A little reading tracker with separate bookmarks for first reads and rereads.",
+      "learning": "How SVG paths work. I finally understand why the birds on the postcard used to fly upside down.",
+      "playing": "An evening run through the caves in Hollow Knight.",
+      "watching": "Frieren, one episode with breakfast.",
+      "reading": "The second volume of The Apothecary Diaries."
+    },
+    {
+      "date": "2026-11-08",
+      "building": "A tiny controller that lets one browser tab change the sky in another.",
+      "learning": "What actually happens when a background tab goes to sleep.",
+      "playing": "Stardew Valley. Most of my money is going into blueberries.",
+      "watching": "A slow rewatch of Haikyu!!",
+      "reading": "A chapter of Witch Hat Atelier on the commute."
+    }
+  ],
+  "shelf": [
+    {
+      "id": "frieren",
+      "category": "Anime",
+      "title": "Frieren",
+      "status": "Watching",
+      "year": 2023,
+      "note": "An entire lifetime passes in a few minutes. Then the story slows down enough to let you feel it.",
+      "favourite": true,
+      "done": 18,
+      "total": 28,
+      "score": 9,
+      "spoiler": "The quiet return to Himmel’s statue made the early time skips hit much harder."
+    },
+    {
+      "id": "witch-hat",
+      "category": "Manga",
+      "title": "Witch Hat Atelier",
+      "status": "Reading",
+      "year": 2016,
+      "note": "Look closely at the panel borders. Sometimes the drawing escapes the frame.",
+      "favourite": true,
+      "done": 34,
+      "score": 9
+    },
+    {
+      "id": "hollow-knight",
+      "category": "Games",
+      "title": "Hollow Knight",
+      "status": "Playing",
+      "year": 2017,
+      "note": "Follow the humming if you get lost. Finding the mapmaker always feels like coming home.",
+      "favourite": true,
+      "done": 27,
+      "by": "PC"
+    },
+    {
+      "id": "nurture",
+      "category": "Music",
+      "title": "Nurture",
+      "status": "Album",
+      "year": 2021,
+      "note": "A record for long train rides when the scenery keeps changing.",
+      "favourite": true,
+      "by": "Porter Robinson",
+      "url": "https://music.apple.com/us/search?term=Porter%20Robinson%20Nurture"
+    },
+    {
+      "id": "haikyu",
+      "category": "Anime",
+      "title": "Haikyu!!",
+      "status": "Finished",
+      "year": 2014,
+      "note": "A volleyball match can apparently make me forget to blink.",
+      "favourite": false,
+      "done": 25,
+      "total": 25,
+      "score": 8
+    },
+    {
+      "id": "invisible",
+      "category": "Books",
+      "title": "Invisible Cities",
+      "status": "Reading",
+      "year": 1972,
+      "note": "Read one city at a time and try to draw its skyline from memory.",
+      "favourite": false,
+      "done": 65,
+      "total": 165,
+      "by": "Italo Calvino"
+    },
+    {
+      "id": "apothecary",
+      "category": "Light novels",
+      "title": "The Apothecary Diaries",
+      "status": "Reading",
+      "year": 2014,
+      "note": "A palace mystery where the smallest ingredient is often the best clue.",
+      "favourite": false,
+      "done": 2
+    },
+    {
+      "id": "estate",
+      "category": "Manhwa",
+      "title": "The Greatest Estate Developer",
+      "status": "Reading",
+      "year": 2021,
+      "note": "I came for the engineering and stayed for the facial expressions.",
+      "favourite": false,
+      "done": 41
+    },
+    {
+      "id": "celeste",
+      "category": "Games",
+      "title": "Celeste",
+      "status": "Finished",
+      "year": 2018,
+      "note": "Instant restarts make the hardest jumps feel like an invitation to try again.",
+      "favourite": true,
+      "score": 9,
+      "by": "PC"
+    },
+    {
+      "id": "chill",
+      "category": "Music",
+      "title": "Lofi Girl",
+      "status": "Playlist",
+      "year": 2026,
+      "note": "My pick for a quiet hour of fixing small bugs.",
+      "favourite": false,
+      "by": "Study beats",
+      "url": "https://lofigirl.com/playlists/"
+    },
+    {
+      "id": "stardew",
+      "category": "Games",
+      "title": "Stardew Valley",
+      "status": "Playing",
+      "year": 2016,
+      "note": "A watering can, one strawberry patch and suddenly it’s midnight.",
+      "favourite": false,
+      "done": 43,
+      "by": "PC"
+    },
+    {
+      "id": "tortoise",
+      "category": "Books",
+      "title": "The Little Prince",
+      "status": "Finished",
+      "year": 1943,
+      "note": "A quick read that feels a little different each time.",
+      "favourite": true,
+      "score": 9,
+      "by": "Antoine de Saint-Exupéry"
+    }
+  ],
+  "gear": [
+    {
+      "group": "Hardware",
+      "item": "13th-gen Intel laptop",
+      "why": "16 GB of RAM and an RTX 3050 let me switch between an Android emulator and a game."
+    },
+    {
+      "group": "Desk",
+      "item": "Laptop stand & warm desk lamp",
+      "why": "Raising the display frees up just enough space for a notebook."
+    },
+    {
+      "group": "Editor",
+      "item": "VS Code",
+      "why": "A single workspace keeps the app and its test suite one shortcut apart."
+    },
+    {
+      "group": "Extensions",
+      "item": "Playwright Test & Error Lens",
+      "why": "I can rerun a failing test beside the component and see mistakes on the line that caused them."
+    },
+    {
+      "group": "Daily apps",
+      "item": "Obsidian",
+      "why": "A folder of small notes doubles as a searchable record of bugs I’ve already fixed."
+    },
+    {
+      "group": "Daily apps",
+      "item": "mpv",
+      "why": "Keyboard shortcuts get me straight back to the scene I paused."
+    }
+  ],
+  "goals": [
+    {
+      "id": "game",
+      "status": "Planned",
+      "goal": "Ship a one-button browser game."
+    },
+    {
+      "id": "trip",
+      "status": "Planned",
+      "goal": "Take a sketchbook on a train through the mountains."
+    },
+    {
+      "id": "notes",
+      "status": "Underway",
+      "goal": "Keep a weekly record of things I learned.",
+      "date": "2026-11-08"
+    },
+    {
+      "id": "postcard",
+      "status": "Done",
+      "goal": "Make a postcard entirely out of code.",
+      "date": "2026-12-27",
+      "href": "/lab/window-seat/"
+    }
+  ],
+  "gallery": [
+    {
+      "scene": "sea",
+      "caption": "Last ferry home",
+      "alt": "A red lighthouse above a blue inlet, with two sailboats heading home.",
+      "date": "2026-12-24"
+    },
+    {
+      "scene": "train",
+      "caption": "The 5:17 to nowhere",
+      "alt": "A yellow train crossing a bridge in front of peach-coloured hills.",
+      "date": "2026-11-19"
+    },
+    {
+      "scene": "city",
+      "caption": "One more window",
+      "alt": "Lit apartment windows under a crescent moon and a dark sapphire sky.",
+      "date": "2026-10-12"
+    },
+    {
+      "scene": "pines",
+      "caption": "Past the tree line",
+      "alt": "A grove of dark pines and a pale sun above overlapping green mountains.",
+      "date": "2026-09-27"
+    }
+  ],
+  "activity": [
+    {
+      "date": "2025-11-09",
+      "episodes": 91,
+      "chapters": 350,
+      "completed": [
+        "celeste"
+      ]
+    },
+    {
+      "date": "2026-04-07",
+      "episodes": 47,
+      "chapters": 126,
+      "completed": [
+        "celeste"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "episodes": 79,
+      "chapters": 215,
+      "completed": []
+    }
+  ]
+}

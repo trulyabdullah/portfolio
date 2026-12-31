@@ -1,0 +1,60 @@
+.more-nav { position:relative; z-index:6; }
+.more-nav summary { font-size:.94rem; font-weight:520; cursor:pointer; list-style:none; padding-block:12px; }
+.more-nav summary::-webkit-details-marker { display:none; }
+.more-nav summary::after { content:""; display:inline-block; width:6px; height:6px; border-right:2px solid; border-bottom:2px solid; transform:translateY(-3px) rotate(45deg); margin-left:8px; }
+.more-nav[open] summary,.more-nav:has([aria-current]) summary { color:var(--blue); }
+.more-nav div { position:absolute; right:0; display:grid; padding:6px 22px; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 26px #11203018; }
+.more-nav div a::after { display:none; }
+.commons { padding-bottom:70px; }
+.commons h1 { overflow-wrap:anywhere; }
+.commons :is(h2,h3) { margin:0 0 16px; }
+.commons h2,.reactions h2 { font-size:clamp(1.7rem,3.3vw,2.8rem); }
+.common-row,.reactions { border-top:1px solid var(--line); padding-block:clamp(40px,5vw,72px); }
+.common-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:8%; align-items:start; }
+.common-row>div:has(.world),.common-row>div:has(.swatches) { align-self:center; }
+.common-row p,.privacy p,.reactions p { line-height:1.65; color:var(--muted); max-width:62ch; overflow-wrap:anywhere; }
+.commons .meta { margin-bottom:8px; color:var(--blue); }
+.commons form,.note { display:grid; gap:12px; margin-block:22px; }
+.commons form>* { min-width:0; }
+.commons form button { justify-self:start; }
+.commons form label { font-size:.96rem; font-weight:580; }
+.commons :is(textarea,input:not([type=checkbox])) { display:block; width:100%; border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:12px; font:400 1rem/1.5 Geist,sans-serif; color:var(--ink); margin-top:6px; resize:vertical; }
+.commons small,.note time { font:400 .8rem/1.5 var(--mono); color:var(--muted); }
+.commons form p,.commons .text-link,.reactions p { font-size:.92rem; }
+.note { background:var(--soft); border-radius:12px; padding:22px; overflow-wrap:anywhere; }
+.note p,.note h3 { white-space:pre-wrap; margin:0; }
+.note.preview { background:var(--paper); border:1px dashed var(--blue); margin:6px 0; }
+.commons .actions,.reactions .actions { gap:20px; flex-wrap:wrap; margin:20px 0; }
+.commons .delivery,.reactions .delivery,.commons [data-selection] { color:var(--blue); }
+[data-verify]:empty,.delivery:empty { display:none; }
+.swatches { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; margin:26px 0 16px; max-width:405px; }
+.swatches button { border-radius:24%; border:1px solid var(--line); padding:3px; }
+.swatches svg { display:block; width:100%; border-radius:18%; }
+.swatches [aria-pressed=true] { box-shadow:0 0 0 2px var(--ink); }
+.board-frame { aspect-ratio:1; width:min(100%,490px); margin:auto; overflow:auto; border-radius:9px; border:2px solid var(--ink); }
+.board-frame:focus-within { outline:3px solid var(--blue); outline-offset:5px; }
+.board-frame canvas { display:block; width:100%; cursor:crosshair; }
+.board-frame canvas.zoomed { width:200%; }
+.world { width:100%; fill:color-mix(in srgb,var(--muted) 32%,var(--paper)); stroke:var(--paper); stroke-width:.65px; }
+.world .contributed { fill:var(--blue); }
+#map ol { display:flex; flex-wrap:wrap; list-style:none; gap:6px 22px; padding:12px 0; }
+.consent { display:flex; gap:8px; line-height:1.4; }
+.consent input { width:20px; height:20px; flex:none; }
+.privacy { max-width:740px; margin:auto; }
+.privacy .page-head { padding-bottom:16px; }
+.privacy p { max-width:none; margin-bottom:18px; }
+.privacy a { color:var(--blue); text-decoration:underline; text-underline-offset:3px; }
+.privacy h2 { margin-top:36px; }
+.privacy button { margin-bottom:12px; }
+@media(max-width:760px) {
+  .common-row { grid-template-columns:minmax(0,1fr); gap:30px; }
+  #wall>div:first-child { display:contents; }
+  #wall { gap:8px; }
+  #wall .board-frame { grid-row:4; margin-top:14px; }
+  #wall .actions { margin:10px 0; }
+}
+@media(max-width:410px) {
+  .mast nav { gap:3px; }
+  .mast nav a,.mast nav summary { font-size:.81rem; }
+  .more-nav summary::after { margin-left:4px; width:4px; height:4px; }
+}

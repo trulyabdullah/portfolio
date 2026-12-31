@@ -1,0 +1,151 @@
+{
+  "recordedAt": "2026-12-30T08:18:05.616Z",
+  "environment": "Offline release rehearsal, Windows, v24.15.0",
+  "productionAssetSHA256": "fab254e1f10d40717acc9249698bd347c70b75ecc393de8a254da040b50d83b6",
+  "cleanBuildMatched": true,
+  "dependencyInstall": "added 174 packages in 10s",
+  "builds": [
+    "staging isolated rehearsal 32 pages, 38 search entries, 10 project links checked",
+    "production isolated rehearsal 32 pages, 38 search entries, 10 project links checked"
+  ],
+  "testSummary": [
+    "ℹ tests 17",
+    "ℹ suites 0",
+    "ℹ pass 17",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 998.3899"
+  ],
+  "browserSuite": "48 passed (1.4m)",
+  "cleanCopySuite": [
+    "  1 failed",
+    "    tests\\community.spec.ts:23:1 › E1 E4 E6 two browsers see only approved public text, with private feedback isolated ",
+    "  47 passed (1.7m)"
+  ],
+  "cleanCopyRetry": "1 passed (5.3s)",
+  "browserSmoke": [
+    "chromium 159.0.8154.113",
+    "chromium passed 12 routes, six viewports, keyboard, touch, history, quota and verification outages",
+    "firefox 162.0.1",
+    "firefox passed 12 routes, six viewports, keyboard, touch, history, quota and verification outages",
+    "webkit 27.2",
+    "webkit passed 12 routes, six viewports, keyboard, touch, history, quota and verification outages"
+  ],
+  "accessibility": {
+    "scope": "axe WCAG 2.0, 2.1 and 2.2 A and AA tags. No serious or critical findings.",
+    "routes": [
+      "/not-a-page/",
+      "/",
+      "/about/",
+      "/blog/",
+      "/community/",
+      "/garden/",
+      "/guestbook/",
+      "/hire/",
+      "/lab/",
+      "/privacy/",
+      "/projects/",
+      "/remote/",
+      "/room/",
+      "/search/",
+      "/thoughts/",
+      "/wrapped/",
+      "/blog/the-spare-card/",
+      "/garden/counting-visits/",
+      "/garden/same-course/",
+      "/lab/illusions/",
+      "/lab/particles/",
+      "/lab/pathfinding/",
+      "/lab/pocket-remote/",
+      "/lab/search/",
+      "/lab/shader/",
+      "/lab/sorting/",
+      "/lab/terrain/",
+      "/lab/window-seat/",
+      "/projects/portfolio/",
+      "/wrapped/2026/",
+      "/blog/tag/debugging/",
+      "/blog/tag/typescript/"
+    ]
+  },
+  "lighthouseMobile": {
+    "homepageJS": 10434,
+    "/": {
+      "runs": [
+        {
+          "score": 99,
+          "bytes": 134448,
+          "LCP_ms": 1873,
+          "CLS": 0.0026
+        },
+        {
+          "score": 99,
+          "bytes": 134448,
+          "LCP_ms": 1861,
+          "CLS": 0
+        },
+        {
+          "score": 99,
+          "bytes": 134448,
+          "LCP_ms": 1837,
+          "CLS": 0
+        }
+      ],
+      "median": 99
+    },
+    "/hire/": {
+      "runs": [
+        {
+          "score": 99,
+          "bytes": 96287,
+          "LCP_ms": 1705,
+          "CLS": 0.0009
+        },
+        {
+          "score": 100,
+          "bytes": 96287,
+          "LCP_ms": 1719,
+          "CLS": 0.029
+        },
+        {
+          "score": 100,
+          "bytes": 96287,
+          "LCP_ms": 1676,
+          "CLS": 0.029
+        }
+      ],
+      "median": 100
+    },
+    "/projects/portfolio/": {
+      "runs": [
+        {
+          "score": 99,
+          "bytes": 103929,
+          "LCP_ms": 1840,
+          "CLS": 0.0108
+        },
+        {
+          "score": 99,
+          "bytes": 103929,
+          "LCP_ms": 1674,
+          "CLS": 0.0026
+        },
+        {
+          "score": 99,
+          "bytes": 103929,
+          "LCP_ms": 1829,
+          "CLS": 0.0108
+        }
+      ],
+      "median": 99
+    }
+  },
+  "recovery": [
+    "Local staging Hire response 200",
+    "Local staging Hire response 404",
+    "Local staging Hire response 200",
+    "Isolated local D1 state preserved. Test record removed."
+  ]
+}

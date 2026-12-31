@@ -1,0 +1,62 @@
+{
+  "year": 2025,
+  "through": "2025-12-31",
+  "draft": false,
+  "sample": true,
+  "projects": [],
+  "contributions": 238,
+  "episodes": 91,
+  "chapters": 350,
+  "games": [
+    "celeste"
+  ],
+  "technologies": [
+    {
+      "name": "Run-length encoding",
+      "href": "/garden/runs/"
+    }
+  ],
+  "milestones": [
+    {
+      "date": "2025-05-14",
+      "name": "Took my first solo train journey."
+    },
+    {
+      "date": "2025-10-02",
+      "name": "Started a tiny reading club."
+    }
+  ],
+  "discoveries": [
+    {
+      "name": "The hand-drawn world of Hollow Knight",
+      "href": "/shelf/#games"
+    },
+    {
+      "name": "Sunday morning sketch walks"
+    }
+  ],
+  "mistakes": [
+    "I kept my notes in a single file. Finding a fix took longer than writing it again. I started linking short notes by topic."
+  ],
+  "goals": [
+    {
+      "name": "Build a one-button game",
+      "href": "/personal/#game"
+    },
+    {
+      "name": "Keep a weekly learning log",
+      "href": "/personal/#notes"
+    }
+  ],
+  "sources": {
+    "projects": "Sample project archive",
+    "contributions": {
+      "url": "https://github.com/trulyabdullah",
+      "captured": "2025-12-31",
+      "scope": "public"
+    },
+    "episodes": "Sample viewing log",
+    "chapters": "Sample reading log",
+    "games": "Sample completion log"
+  }
+}

@@ -1,0 +1,18 @@
+<section class="search-page">
+  <div class="page-head">
+    <p class="eyebrow">{{star}} Site index</p>
+    <h1>Find <em>anything.</em></h1>
+  </div>
+  <form role="search" class="query-box" action="/search/">
+    {{magnifier}}
+    <input type="search" aria-label="Search the portfolio" placeholder="Search work, writing and more" id="query" name="q" maxlength="160" autocomplete="off">
+    <button type="submit" aria-label="Search">↵</button>
+  </form>
+  <noscript><p>Search needs JavaScript. Browse <a class="text-link" href="/projects/">Work</a> or <a class="text-link" href="/lab/">Lab</a> instead.</p></noscript>
+  <p id="result-count" role="status"></p>
+  <button class="text-link" id="retry" hidden>Retry</button>
+  <div id="results"></div>
+  <div id="suggestions"><p>Try a search</p>
+    <a href="?q=pathfinding">Pathfinding</a><a href="?q=SVG">SVG</a><a href="?q=TypeScript">TypeScript</a>
+  </div>
+</section>

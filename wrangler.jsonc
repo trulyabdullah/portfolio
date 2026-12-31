@@ -12,7 +12,21 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
-  "vars": { "APP_ENV": "local" },
+  "vars": {
+    "APP_ENV": "local",
+    "SITE_ORIGIN": "http://localhost:8787",
+    "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
+    "WRITES_ENABLED": "true",
+    "COMMUNITY_ENABLED": "true",
+    "PIXELS_ENABLED": "true",
+    "MAP_ENABLED": "true",
+    "PAIR_ENABLED": "true"
+  },
+  "ratelimits": [
+    { "name": "WRITE_LIMIT", "namespace_id": "5101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "PAIR_LIMIT", "namespace_id": "5102", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

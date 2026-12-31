@@ -3,4 +3,12 @@
   <h1>Lost at sea<span class="period">.</span></h1>
   <p>This page may have moved. You can always head back to shore.</p>
   <a class="btn primary" href="/">Back home ↗</a>
+  <a class="btn secondary" href="/search/">Search</a>
+  <section class="catch-game" hidden aria-label="Window catcher">
+    <h2>Catch the stars</h2>
+    <p>Move the window with ← and → or drag across the sky. Catch as many stars as you can in 20 seconds.</p>
+    <canvas tabindex="0" width="640" height="288" aria-label="Star field. Use left and right to move the window."></canvas>
+    <div class="game-row"><button class="btn secondary" data-start>Start</button><button data-pause disabled>Pause</button>
+      <span data-score>0 caught · 20 s</span></div><small role="status"></small>
+  </section>
 </section>
