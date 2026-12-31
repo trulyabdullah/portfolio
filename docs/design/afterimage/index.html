@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Afterimage · Abdullah Ansari</title>
+  <link rel="stylesheet" href="proof.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main aria-label="Afterimage. An interactive title study.">
+    <div class="frame" id="frame" data-stock="print">
+      <div id="image" aria-hidden="true">
+        <img id="plate" alt="" src="print.png" fetchpriority="high" draggable="false">
+        <img id="sketch" alt="" src="pencil.png" draggable="false">
+        <div class="haze"></div>
+        <div class="exposure"></div>
+        <div class="mark"></div>
+      </div>
+      <div id="falloff"></div>
+      <div id="type">
+        <h1><span id="roman">It looked finished</span>
+          <em id="correction">yesterday<span id="point">.</span></em>
+        </h1>
+      </div>
+      <canvas id="lens" aria-hidden="true"></canvas>
+      <canvas id="crowd" aria-hidden="true"></canvas>
+      <section id="project" inert aria-label="Terrain">
+        <h2>Terrain</h2>
+        <p>Turn the ring to raise the tide.</p>
+        <div class="measure">
+          <div><label for="level">Water level</label> <output id="reading" for="level">58%</output></div>
+          <input type="range" min="20" max="88" step="1" value="58" id="level">
+          <div><span id="land"></span><span id="sea"></span></div>
+        </div>
+      </section>
+      <div id="dial" aria-hidden="true"></div>
+      <header>
+        <div class="byline">Abdullah <i>Ansari</i></div>
+        <button id="play" aria-label="Play sequence"><span id="verb">Play</span><span id="glyph" aria-hidden="true"></span></button>
+      </header>
+      <footer>
+        <button id="step"><span id="arrow" aria-hidden="true"></span><span id="action">Scroll</span></button>
+        <div id="proofs" role="group" aria-label="Compare treatments of the same drawing">
+          <button data-art="print" aria-pressed="true">Print</button>
+          <button data-art="pencil" aria-pressed="false">Pencil</button>
+          <button data-art="exposure" aria-pressed="false">Exposure</button>
+        </div>
+      </footer>
+      <div id="shutter" aria-hidden="true"></div>
+      <noscript>Enable JavaScript to play the sequence.</noscript>
+    </div>
+  </main>
+  <script src="terrain.js"></script>
+  <script src="lens.js"></script>
+  <script src="sequence.js"></script>
+</body>
+</html>
