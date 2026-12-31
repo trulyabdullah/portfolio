@@ -45,6 +45,14 @@ The map uses seed 207 and a standalone copy of the portfolio’s 120 × 66 eleva
 
 WebGL 2 draws the barrel, glass and mechanical rings. The iris leaves use a procedural shader. A simpler Canvas 2D drawing takes over without WebGL. The study uses a system book serif for the name and italic line, with a local copy of Geist Mono for measurements and controls. See [font license](FONT-LICENSE.txt).
 
+## Playback checks
+
+The pencil wipe reuses a torn edge for each direction. The drawing moves by the opposite amount inside its mask to keep the eye in register. Resizing recalculates both edges and the cursor positions.
+
+A worker prepares the contour drawings for nearby water levels while the main thread draws the red shoreline at the exact tide. Browsers without worker canvas support draw the contours on the main thread. The ring, readouts and selected water level work in both modes.
+
+From the repository root, run `npx playwright test tests/afterimage.spec.ts` to check alignment, reverse scrolling, resizing and rapid tide changes. For a visual comparison, play the sequence at normal speed and watch the paper edge around 1–4 seconds after Play and the moving coast around 16–19 seconds.
+
 ## Artwork sources
 
 The built-in image generator made two plates for this proof. The first uses supplied references 6, 3 and 5, in that order. The pencil pass uses the print and supplied reference 3. Both remain separate files. The exposure treatment and motion run in the browser. The plates are independently rendered and have minor line differences.

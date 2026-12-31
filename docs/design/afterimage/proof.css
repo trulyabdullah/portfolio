@@ -15,7 +15,9 @@ main{height:770vh;height:770lvh}
 .haze{filter:blur(14px) brightness(.95) sepia(.1);opacity:.7;mask-image:radial-gradient(ellipse 43% 47% at 68% 39%,transparent 24%,#0003 55%,black)}
 .exposure{filter:blur(6px) sepia(.38) brightness(1.15);mix-blend-mode:screen;mask-image:linear-gradient(155deg,transparent 27%,black 62%);transform:translate(-4%,.8%) skew(-4deg)}
 [data-stock=pencil] #sketch{opacity:1}
-.proofing #sketch{z-index:1}
+#peel{position:absolute;inset:0;pointer-events:none}
+#peel,#sketch{will-change:transform}
+.proofing #peel{z-index:1}
 .proofing .mark{z-index:2}
 [data-stock=pencil] .haze{opacity:0}
 [data-stock=exposure] .haze{filter:blur(21px);mask-image:radial-gradient(ellipse 24% 25% at 68% 39%,transparent 12%,black 100%);opacity:1}
@@ -37,6 +39,9 @@ main{height:770vh;height:770lvh}
 #correction{display:block;width:max-content;font-size:min(13.4vw,24vh);letter-spacing:-.062em;line-height:.97;margin-left:.026em;transform-origin:4% 50%;font-kerning:normal}
 #point{display:inline-block;letter-spacing:0;margin-left:.01em}
 #lens,#crowd{display:block}
+#chart,#shade{position:absolute;inset:0;pointer-events:none}
+#chart{overflow:hidden;opacity:0}
+#shade{will-change:transform}
 button{color:inherit;background:none;padding:0;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;font:460 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.085em}
 button:focus-visible,input:focus-visible{outline:1px dashed currentColor;outline-offset:4px}
 header,footer{left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;pointer-events:none}

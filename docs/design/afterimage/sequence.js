@@ -3,6 +3,11 @@
   const byId=id=>document.getElementById(id);
   const frame=byId('frame'), type=byId('type'), word=byId('correction'), roman=byId('roman');
   const image=byId('image'),sketch=byId('sketch'),falloff=byId('falloff');
+  const peel=document.createElement('div');
+  peel.id='peel';
+  sketch.before(peel);
+  peel.append(sketch);
+  let cuts;
   const header=document.querySelector('header'), footer=document.querySelector('footer');
   const play=byId('play'),step=byId('step'),choices=byId('proofs'),project=byId('project');
   let lens=byId('lens');
@@ -49,6 +54,7 @@
     Object.assign(image.style,{width:iw+'px',height:ih+'px',left:ix+'px',top:iy+'px'});
     Object.assign(dial.style,{width:2*r+'px',height:2*r+'px',left:x-r+'px',top:y-r+'px'});
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    cuts=makeCuts(w,h,mobile);
     type.style.transform='none';word.style.transform='none';byId('point').style.transform='none';
     press.reset();
     const hidden=type.hidden;type.hidden=false;
@@ -85,43 +91,61 @@
       pen.drawImage(stamp,-.2,-.2,1.6,1.6);
     }
   }
-  // Peel back the actual print to its underdrawing. The visible boundary and
-  // the nib of each cursor use the same coordinates, including on a narrow crop.
+  // Bake each edge once, in the same units as the image. Moving the mask
+  // and counter-moving the sheet keeps the graphite registered to the eye.
+  function makeCuts(w,h,mobile){
+    const count=mobile?164:350;
+    const crease=Math.min(h*.36,w*.42),length=Math.min(w*.11,126);
+    const pad=.66*length;
+    function bank(sign){
+      const points=[];
+      const polygon=[];
+      for(let i=0;i<=count;i++){
+        const seed=flock[i],t=i/count,intensity=seed.depth**3;
+        const x=-crease*t+sign*(intensity-.65)*length,y=t*h;
+        points.push({x,y,alpha:.27+.6*seed.depth,size:(mobile?2.6:3.2)+seed.depth**4*6.3});
+        polygon.push(x.toFixed(2)+'px '+(y-art.y).toFixed(2)+'px');
+      }
+      const mask=side=>'polygon('+side+' 0,0 0,'+polygon.join(',')+','+(-crease)+'px 100%,'+side+' 100%)';
+      return {points,ink:mask('-300%'),pencil:mask('300%')};
+    }
+    return {pad,span:w+crease+2*pad,out:bank(1),back:bank(-1)};
+  }
+  function clearCut(){
+    image.classList.remove('proofing');
+    peel.style.clipPath=peel.style.transform=sketch.style.transform='';
+    cuts.mask=null;
+  }
   function pullProof(p,pose) {
-    const {w,h,mobile}=view;
+    const {w,h}=view;
     const pencil=frame.dataset.stock==='pencil';
-    const out=ease(.065,.144,p),back=ease(.163,.239,p);
-    const distance=out-back;
-    const f=pencil?1-distance:distance;
-    sketch.style.opacity=f>0?1:0;
+    const back=ease(.163,.239,p);
+    const distance=ease(.065,.144,p)-back;
     falloff.style.opacity=1-distance;
-    image.classList.toggle('proofing',distance>0);
-    if(f<=0||f>=1){
-      sketch.style.clipPath='none';
+    sketch.style.opacity=pencil||distance>0?1:0;
+    if(distance===0){
+      if(peel.style.clipPath)clearCut();
       return;
     }
-    const crease=Math.min(h*.36,w*.42);
-    const front=(w+crease*1.18)*distance;
-    const along=t=>front-crease*t;
-    const edge=t=>((along(t)-pose.x)/pose.zoom+.684*art.w)+'px '+
-      (((t*h)-pose.y)/pose.zoom+.404*art.h)+'px';
-    const cuts=[],leader=back>0?-1:1;
-    const flank=pencil?'100%':'0%';
-    // Overlapping blade-like pencil strokes leave a torn edge, then ink fills it.
-    const count=mobile?164:350;
-    const travel=Math.sin(distance*Math.PI);
-    for(let i=0;i<=count;i++){
-      const seed=flock[i];
-      const t=i/count;
-      const retreat=leader*(Math.pow(seed.depth,3)-.65)*travel*Math.min(w*.11,126);
-      const tip=along(t)+retreat;
-      const y=t*h;
-      cuts.push(((tip-pose.x)/pose.zoom+.684*art.w).toFixed(1)+'px '+((y-pose.y)/pose.zoom+.404*art.h).toFixed(1)+'px');
-      if(tip<-14||tip>w+14)continue;
-      pen.globalAlpha=(.27+.6*seed.depth)*Math.min(1,travel*6);
-      pointer(tip,y,(mobile?2.6:3.2)+seed.depth**4*6.3,leader===1?2.1:-.94);
+    const bank=back>0?cuts.back:cuts.out;
+    const mask=pencil?bank.pencil:bank.ink;
+    if(mask!==cuts.mask){
+      image.classList.add('proofing');
+      peel.style.clipPath=cuts.mask=mask;
     }
-    sketch.style.clipPath='polygon('+flank+' 0,'+edge(-1)+','+cuts.join(',')+','+edge(2)+','+flank+' 100%)';
+    const front=cuts.span*distance-cuts.pad;
+    const offset=front-art.x;
+    peel.style.transform='translateX('+offset+'px)';
+    sketch.style.transform='translateX('+(-offset)+'px)';
+    if(distance===1)return;
+    const fade=Math.min(1,Math.sin(distance*Math.PI)*6);
+    for(const point of bank.points){
+      const x=pose.x+(front+point.x-art.px)*pose.zoom;
+      const y=pose.y+(point.y-art.py)*pose.zoom;
+      if(x<-14||x>w+14||y<-14||y>h+14)continue;
+      pen.globalAlpha=point.alpha*fade;
+      pointer(x,y,point.size,back>0?-.94:2.1);
+    }
   }
 
   let edited=false;
@@ -302,7 +326,7 @@
     catch(error){console.warn(error);backup()}
   }
   const marker=document.querySelector('.mark'),sight=document.querySelector('.sight');
-  let lastActive=false,lastState='',lastLevel=-1;
+  let lastAction='',lastState='',lastLevel=-1;
   function render() {
     if(!view)return;
     const p=reduce.matches?poses.reduce((a,b)=>Math.abs(b-progress)<Math.abs(a-progress)?b:a):progress;
@@ -311,16 +335,18 @@
     image.hidden=falloff.hidden=p>.464;
     type.hidden=p>.294;
     lens.style.visibility=p>.258?'visible':'hidden';
-    const water=Math.round(lerp(49,requested,ease(.796,.91,p)));
-    const pose=Optics.pose(view,p,water);
+    // Only the readout and printed contour bands use integer percentages.
+    const tide=lerp(49,requested,ease(.796,.91,p));
+    const water=Math.round(tide);
+    const pose=Optics.pose(view,p,tide);
     lens.style.opacity='1';
     pupil(p,pose);
     if(printing){
       if(surface.hidden){
         surface.hidden=false;
-        press.reset();edited=false;type.style.opacity=1;image.classList.remove('proofing');
+        press.reset();edited=false;type.style.opacity=1;clearCut();
         image.style.transform='none';image.style.opacity=1;
-        sketch.style.clipPath='none';falloff.style.opacity=1;
+        falloff.style.opacity=1;
       }
       sketch.style.opacity=frame.dataset.stock==='pencil'?1:0;
       marker.style.opacity=ease(3.47,3.83,elapsed);
@@ -336,7 +362,7 @@
       drawLens(view,pose);
       mount(p,pose);
     }
-    map(view,water,ease(.758,.899,p));
+    map(view,tide,ease(.758,.899,p));
     if(water!==lastLevel){
       lastLevel=water;
       const land=Terrain.landAt(water);
@@ -363,9 +389,10 @@
       frame.classList.toggle('playing',active);
       lastState=state;
     }
-    if(live!==lastActive||p<.905){
-      lastActive=live;
-      byId('action').textContent=live?'Back to print':p<.01?'Scroll':'Next';
+    const action=live?'Back to print':p<.01?'Scroll':'Next';
+    if(action!==lastAction){
+      lastAction=action;
+      byId('action').textContent=action;
       step.classList.toggle('back',live);
     }
     frame.classList.remove('unprinted');
