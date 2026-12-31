@@ -1,6 +1,6 @@
 # Afterimage / Project sequence
 
-Motion storyboard for the next local study. The approved [opening](index.html) ends at the tide dial. The first new sequence ends with a working SolveSideUp review.
+The [fourth local study](index.html) runs through [Terrain](index.html#terrain) to a working [SolveSideUp review](index.html#solvesideup). The [earlier cut](index.html?cut=terrain) ends at the tide dial. LinkVault and RELAY are planned.
 
 ## Running order
 
@@ -22,9 +22,9 @@ The product's own cooling curve asks *When did you last solve it?* Its first pre
 | 2 · Lift | Three cursors pin a bend, lift its neighbour and pull the last point sideways. The engraved collar separates from the barrel. Its lower arc unfurls across the page. | A loop becomes an open stroke. Tick marks settle into a horizontal scale from 0 to 30 days. Water percentages leave before the new units appear. |
 | 3 · Register | The stroke settles onto SolveSideUp's cooling curve. A red index lands at day one. The product name sits in the narrow upper margin. In the empty paper below, set the question, then return *yesterday.* | The curve now comes from the product's heat calculation. The coastline only supplies the starting shape. |
 | 4 · Wind | Turn the collar or drag the index. Fine ink lines thin behind the moving point. The exact curve and the day remain readable. | With a seven-day interval, estimated heat falls from about 91 at day one to 50 at day seven and 25 at day fourteen. Label this an estimate. |
-| 5 · Review | At the seven-day review, offer **Solved** and **Needed help**. A cursor begins to file the problem away, catches the next due date, then pulls it back onto the same line. | Solved advances to a fourteen-day gap. Needed help keeps the current stage and returns tomorrow by default. Let the visitor replay the other outcome. |
+| 5 · Review | At the seven-day review, offer **Recalled** and **Needed help**. The cursor resets the heat and pulls a new arc from day seven. | Recalled advances to a fourteen-day gap. Needed help keeps the current stage and returns tomorrow by default. Let the visitor replay the other outcome. |
 
-**The detail worth testing.** On **Needed help**, leave the seven-day tick where it was. Advance the red point just one day. The difference between those two distances should explain the scheduling decision before anyone reads the text.
+**The detail worth testing.** On **Needed help**, leave the seven-day tick where it was. Advance the marker just one day. The difference between those two distances should explain the scheduling decision before anyone reads the text.
 
 Use the local SolveSideUp implementation as the reference. At `45b7376`, `src/components/Heat.tsx` supplies the prompt, presets and example interval. `src/domain/heat.ts` estimates heat as `100 × 0.5^(elapsed days / interval)`. `src/domain/review.ts` and its tests define the default 1, 3, 7 and 14 day gaps and retry behaviour. Draw the estimate separately from the rule that schedules the next review.
 
@@ -58,7 +58,7 @@ Remember an unfinished chapter and the visitor's chosen example locally. On a re
 
 Give each future project a stable address, a specific action, a release status and a way to enter or leave the scene directly. Keep the résumé and contact links quiet and independent of the animation. The current résumé is still a draft.
 
-## First prototype check
+## SolveSideUp checks
 
 - Keep the existing study available for a side-by-side comparison. Prototype only the coastline, day scale, returning word and one review decision.
 - Try it at the minimum and maximum tide as well as the default. A fully submerged map needs a starting stroke too. Use the engraved red index when no shoreline remains.

@@ -1,12 +1,14 @@
-# Afterimage, third study
+# Afterimage, fourth study
 
 A local title sequence for Abdullah Ansari. Open [index.html](index.html) directly. This folder stands on its own outside the portfolio’s routes and build inputs. It uses local assets only.
 
-The [project storyboard](PROJECTS.md) picks up after this study. SolveSideUp, LinkVault and RELAY are the three project chapters. Terrain and Pathfinding belong to the Lab.
+The first project chapter is [SolveSideUp](index.html#solvesideup). The [storyboard](PROJECTS.md) also covers LinkVault and RELAY, which are still planned. Terrain and Pathfinding are Lab experiments.
 
 ## Watch
 
-On a fresh visit the cursors build the opening in eight seconds. The sequence waits on the finished print. Scroll or press Play for the remaining 20.6 seconds. Clicking the name repeats just the opening. Replay at the end plays both sections together.
+On a fresh visit the cursors build the opening in eight seconds. The sequence waits on the finished print. Scroll or press Play for the remaining 31.3 seconds. Clicking the name repeats just the opening. Replay at the end plays the entire sequence.
+
+Start at [Terrain](index.html#terrain) and press **SolveSideUp** to play just the last transition. Open the [earlier cut](index.html?cut=terrain) for a comparison that ends at the tide dial.
 
 Drag any letter in *yesterday* on the settled print. A pair of cursors grips it and pulls it back into register when released. On a phone, drag sideways to leave vertical scrolling free.
 
@@ -32,8 +34,11 @@ Use the left and right arrows to step through held frames, including the opening
 | 10.0–12.4 s | The red cursor turns the assembly. The selection separates into two planes. Smaller pointers hold the pins as the six parts move apart. |
 | 12.4–16.3 s | Hold the exploded view. Close the gap, release the selection and nudge the index into place. |
 | 16.3–20.6 s | The aperture opens on a contour print. The ring now controls the tide. |
+| 20.6–22.8 s | The cursors pin the current shoreline and grip the collar at six o’clock. |
+| 22.8–27.2 s | The engraved scale opens out into a 30-day ruler. The iris takes up position above it. The ink lifts into a twisting ribbon and cools into the graph. |
+| 27.2–31.3 s | The index travels to day one. Cursors carry the letters of *yesterday.* back to the page. The last one brings the period. |
 
-The blue handles are part of the choreography. Scrub the turn with the scroll wheel or the arrow keys. The final tide ring accepts direct input.
+The blue handles are part of the choreography. Scrub the turn with the scroll wheel or the arrow keys. The tide ring and day dial both accept direct input.
 
 ## Materials
 
@@ -47,13 +52,21 @@ The map uses seed 207 and a standalone copy of the portfolio’s 120 × 66 eleva
 
 WebGL 2 draws the barrel, glass and mechanical rings. The iris leaves use a procedural shader. A simpler Canvas 2D drawing takes over without WebGL. The study uses a system book serif for the name and italic line, with a local copy of Geist Mono for measurements and controls. See [font license](FONT-LICENSE.txt).
 
+## SolveSideUp
+
+Drag the curve, turn the small dial clockwise or focus the graph and use the arrow keys. The horizontal position represents time since a solve. Heat is an estimate based on elapsed days and the review interval. An interval of seven days gives about 91 at day one, 50 at day seven and 25 at day fourteen.
+
+The separate Two Sum example grades the **day seven** review. Hover or focus a choice for a preview. **Recalled** (1) returns the problem fourteen days later, on day 21. **Needed help** (2) schedules a retry on day 8. Both keep day seven in place. Press Escape or the reset arrow to return to *yesterday.* These are local illustrations and never access an account.
+
+The longest visible run of the last shoreline supplies the starting line. A fully submerged map uses the red engraving. The two edges of the collar follow the same projection as their cursor grips. The fine strokes use WebGL triangle strips with a Canvas 2D fallback. The day marker and letters share the opening’s cursor layer.
+
 ## Playback checks
 
 The pencil wipe reuses a torn edge for each direction. The drawing moves by the opposite amount inside its mask to keep the eye in register. Resizing recalculates both edges and the cursor positions.
 
 A worker prepares the contour drawings for nearby water levels while the main thread draws the red shoreline at the exact tide. Browsers without worker canvas support draw the contours on the main thread. The ring, readouts and selected water level work in both modes.
 
-From the repository root, run `npx playwright test tests/afterimage.spec.ts` to check alignment, reverse scrolling, resizing and rapid tide changes. For a visual comparison, play the sequence at normal speed and watch the paper edge around 1–4 seconds after Play and the moving coast around 16–19 seconds.
+From the repository root, run `npx playwright test tests/afterimage.spec.ts` to check alignment, reverse scrolling, resizing, rapid tide changes, touch and review decisions. For a visual comparison, play the sequence at normal speed and watch the paper edge around 1–4 seconds after Play and the moving coast around 16–19 seconds.
 
 ## Artwork sources
 

@@ -48,7 +48,7 @@ const Terrain = (() => {
   function cartography(field,width,height) {
     // Linear interpolation of each crossing, resolving saddles at the cell centre.
     // Land is lifted a little on the page so that steep slopes bunch the ink.
-    function isoline(z) {
+    function isoline(z,segment) {
       const path=new Path2D();
       const lift=(z-.5)*17;
       for (let y=0;y<height-1;y++) for(let x=0;x<width-1;x++) {
@@ -65,6 +65,7 @@ const Terrain = (() => {
         for (let k=0;k<points.length;k+=2) {
           path.moveTo(points[k][0],points[k][1]-lift);
           path.lineTo(points[k+1][0],points[k+1][1]-lift);
+          if(segment)segment(points[k][0],points[k][1]-lift,points[k+1][0],points[k+1][1]-lift);
         }
       }
       return path;
@@ -240,10 +241,10 @@ const Terrain = (() => {
       outer=Math.hypot(Math.max(x,w-x),Math.max(y,h-y))/(r*.725);
     }
 
-    return (view,water,reveal)=>{
+    return (view,water,reveal,opacity=1)=>{
       if(view!==current)resize(view);
       prepare(size,Math.round(water),reveal>0);
-      root.style.opacity=Math.min(1,reveal*7);
+      root.style.opacity=Math.min(1,reveal*7)*opacity;
       if(!reveal)return;
       const flood=smooth(Math.min(1,Math.max(0,(reveal-.4)/.6)));
       shade.hidden=flood===1;
@@ -259,5 +260,39 @@ const Terrain = (() => {
       shore.strokeStyle='#f32a0d';shore.stroke(coast);
     };
   }
-  return {chart,landAt,random};
+  // Trace the longest connected run inside the glass, in barrel radii.
+  // Use the same crossings, relief lift and rotation as the red shoreline.
+  const tracer=cartography(field,width,height);
+  function coast(level){
+    const nodes=new Map(),cos=Math.cos(-.36),sin=Math.sin(-.36);
+    function end(x,y){
+      const key=Math.round(x*100000)+Math.round(y*100000)*20000000;
+      if(nodes.has(key))return nodes.get(key);
+      x=(x-59.5)/39;y=(y-35)/39;
+      const node={x:x*cos-y*sin,y:x*sin+y*cos,links:[],seen:false};
+      nodes.set(key,node);
+      return node;
+    }
+    tracer.isoline(level/100,(x,y,u,v)=>{
+      const a=end(x,y),b=end(u,v);
+      if(Math.hypot(a.x,a.y)<.62&&Math.hypot(b.x,b.y)<.62){
+        a.links.push(b);b.links.push(a);
+      }
+    });
+    let longest=[];
+    function walk(node){
+      const points=[];
+      while(node&&!node.seen){
+        node.seen=true;points.push(node);
+        node=node.links.find(n=>!n.seen);
+      }
+      if(points.length>longest.length)longest=points;
+    }
+    for(const node of nodes.values())if(node.links.length===1)walk(node);
+    for(const node of nodes.values())if(node.links.length===2)walk(node);
+    if(longest.length<7)return null;
+    if(longest[0].x>longest.at(-1).x)longest.reverse();
+    return longest.map(({x,y})=>[x,y]);
+  }
+  return {chart,landAt,random,coast};
 })();

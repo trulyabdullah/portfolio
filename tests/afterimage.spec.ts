@@ -5,7 +5,8 @@ const proof = new URL('../docs/design/afterimage/index.html', import.meta.url).h
 test.use({ reducedMotion: 'reduce' });
 
 async function seek(page: Page, position: number) {
-  await page.evaluate(p => scrollTo(0, p * (document.documentElement.scrollHeight - innerHeight)), position);
+  // Terrain still sits at 1. The review adds another 58% of the original run.
+  await page.evaluate(p => scrollTo(0, p / 1.58 * (document.documentElement.scrollHeight - innerHeight)), position);
   await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 }
 
@@ -32,6 +33,76 @@ test('the graphite stays registered while the same torn edge moves across the pr
   expect(await cut()).toEqual(first);
   await seek(page, 0);
   expect((await cut()).mask).toBe('none');
+});
+
+test('the first answer returns, then follows the day and the review decision', async ({page}) => {
+  await page.goto(proof + '#solvesideup');
+  const days = page.locator('#days');
+  await expect(page.locator('#answer')).toHaveText('yesterday.');
+  await expect(days).toHaveAttribute('aria-valuetext', /Day 1, estimated heat 91 /);
+  await days.focus();
+  for (let i = 1; i < 7; i++) await days.press('ArrowRight');
+  await expect(days).toHaveAttribute('aria-valuetext', /Day 7, estimated heat 50 /);
+  await expect(page.locator('#answer')).toHaveText('last week.');
+  await days.press('1');
+  await expect(days).toHaveValue('21');
+  await expect(page.locator('#recalled')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#answer')).toHaveText('in 14 days.');
+  await page.locator('#help').click();
+  await expect(days).toHaveValue('8');
+  await expect(page.locator('#answer')).toHaveText('tomorrow.');
+  await expect(page.locator('#status')).toHaveText('Try again tomorrow');
+  await page.keyboard.press('Escape');
+  await expect(days).toHaveValue('1');
+  await expect(page.locator('#help')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the review stays playable after reversing to a submerged map on a phone', async ({ browser }) => {
+  const page = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce'});
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(proof + '#terrain');
+  await page.locator('#level').press('End');
+  await expect(page.locator('#land')).toHaveText('0% land');
+  await seek(page, 1.19);
+  await expect(page.locator('#recall')).toHaveAttribute('inert', '');
+  await seek(page, 1.58);
+  const days = page.locator('#days');
+  const box = (await days.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width * 14 / 30, box.y + box.height / 2);
+  await expect(days).toHaveAttribute('aria-valuetext', /Day 14, estimated heat 25 /);
+  await page.locator('#help').tap();
+  await expect(days).toHaveValue('8');
+  await page.setViewportSize({width: 844, height: 390});
+  await page.setViewportSize({width: 390, height: 844});
+  await expect(page.locator('#answer')).toHaveText('tomorrow.');
+  await expect(page.locator('#recall')).not.toHaveAttribute('inert', '');
+  await page.locator('#step').tap();
+  await expect(page.locator('#recall')).toBeHidden();
+  await expect(page.locator('#level')).toHaveValue('88');
+  await page.locator('#step').tap();
+  await expect(page.locator('#answer')).toHaveText('yesterday.');
+  await expect(days).toHaveValue('1');
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+test('the iris and the curve operate the same day marker', async ({page}) => {
+  await page.goto(proof + '#solvesideup');
+  const days = page.locator('#days');
+  const dial = (await page.locator('#crown').boundingBox())!;
+  await page.mouse.move(dial.x + dial.width * .5, dial.y + dial.height * .15);
+  await page.mouse.down();
+  await page.mouse.move(dial.x + dial.width * .85, dial.y + dial.height * .5, {steps: 8});
+  await page.mouse.up();
+  await expect(days).toHaveValue('10');
+  await expect(page.locator('#answer')).toHaveText('10 days ago.');
+  await page.locator('#recalled').hover();
+  await expect(days).toHaveValue('10');
+  await page.locator('#recalled').click();
+  await expect(days).toHaveValue('21');
+  await page.locator('#resetReview').click();
+  await expect(days).toHaveValue('1');
 });
 
 test('the printed contours catch up with fast changes of tide and viewport', async ({ page }) => {

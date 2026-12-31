@@ -22,15 +22,20 @@
   const introLength=8;
   // Allow the selection an extra 2.2 s without slowing the eye or the tide.
   const base=18400,extra=2200,pickup=.417,drop=.768;
+  // Keep the original scroll distances and timings up to Terrain. The
+  // archived cut can still be opened with ?cut=terrain.
+  const end=new URLSearchParams(location.search).get('cut')==='terrain'?1:1.58;
+  document.querySelector('main').style.height=(100+670*end)+(CSS.supports('height','1lvh')?'lvh':'vh');
   const stamp=p=>base*p+extra*clamp((p-pickup)/(drop-pickup));
   const progressAt=ms=>{
     if(ms<=stamp(pickup))return clamp(ms/base);
-    if(ms>=stamp(drop))return clamp((ms-extra)/base);
+    if(ms>=stamp(drop))return clamp((ms-extra)/base,0,end);
     return pickup+(ms-stamp(pickup))/(base+extra/(drop-pickup));
   };
   let elapsed=0,firstFrame=0,booting=false,follow=false,ready=false;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const poses=[0,.04,.085,.15,.21,.304,.358,.417,.479,.507,.536,.575,.616,.68,.743,.793,.841,1];
+  if(end>1)for(const beat of [.09,.204,.332,.466,.598,.743,.856,1])poses.push(1+beat*(end-1));
   const map=Terrain.chart();
   let drawLens,view,art,pending=0,active=false,target=0,progress=0;
   let lastTime=0,originTime=0,requested=58,drag=null;
@@ -40,6 +45,7 @@
   }));
 
   const press=Opening.press({surface,pen,flock,pointer,signature,roman,word,point});
+  const recall=Recall.chapter({pen,pointer,flock,invalidate,reduce,pause});
   surface.hidden=true;
   function measure() {
     if(!ready)return;
@@ -60,6 +66,7 @@
     const hidden=type.hidden;type.hidden=false;
     view.px=art.px;view.py=art.py;view.iw=art.w;
     press.arrange(view,art);
+    recall.resize(view);
     type.hidden=hidden;
     invalidate();
   }
@@ -329,8 +336,9 @@
   let lastAction='',lastState='',lastLevel=-1;
   function render() {
     if(!view)return;
-    const p=reduce.matches?poses.reduce((a,b)=>Math.abs(b-progress)<Math.abs(a-progress)?b:a):progress;
-    const printing=elapsed<introLength, live=p>=.905;
+    const at=reduce.matches?poses.reduce((a,b)=>Math.abs(b-progress)<Math.abs(a-progress)?b:a):progress;
+    const p=Math.min(1,at),study=end>1?clamp((at-1)/(end-1)):0;
+    const printing=elapsed<introLength,live=p>=.905&&study<.04,done=at>=end-.005;
     pen.resetTransform();pen.globalAlpha=1;pen.clearRect(0,0,canvas.width,canvas.height);
     image.hidden=falloff.hidden=p>.464;
     type.hidden=p>.294;
@@ -359,10 +367,12 @@
     if(p>.258){
       if(!drawLens)setupLens();
       pose.roll+=.036*ease(.694,.746,p)*(1-ease(.757,.777,p));
-      drawLens(view,pose);
+      if(study>0)recall.split(pose,study);
+      pose.ink=drawLens(view,pose);
       mount(p,pose);
     }
-    map(view,tide,ease(.758,.899,p));
+    map(view,tide,ease(.758,.899,p),1-ease(.094,.34,study));
+    recall.render(study,water,pose);
     if(water!==lastLevel){
       lastLevel=water;
       const land=Terrain.landAt(water);
@@ -372,7 +382,7 @@
       byId('sea').textContent=(100-land)+'% sea';
       level.setAttribute('aria-valuetext',water+' percent water level, '+land+' percent land');
     }
-    const reveal=ease(.864,.934,p);
+    const reveal=ease(.864,.934,p)*(1-ease(.018,.126,study));
     project.style.opacity=reveal;
     project.inert=!live;
     dial.style.pointerEvents=live?'auto':'none';
@@ -382,25 +392,29 @@
     footer.style.opacity=ease(7.38,8,elapsed)*(1-ease(.267,.366,p)*(1-ease(.446,.481,p)));
     step.disabled=printing;
     word.classList.toggle('movable',!printing&&!active&&p<.001&&!reduce.matches);
-    const state=printing?'Skip intro':active?'Pause':progress>.995?'Replay':progress>.003?'Resume':'Play';
+    const state=printing?'Skip intro':active?'Pause':progress>end-.005?'Replay':progress>.003?'Resume':'Play';
     if(lastState!==state){
       byId('verb').textContent=state;
       play.setAttribute('aria-label',printing?state:state+' sequence');
       frame.classList.toggle('playing',active);
       lastState=state;
     }
-    const action=live?'Back to print':p<.01?'Scroll':'Next';
+    const action=done?(end>1?'Terrain':'Back to print'):live&&end>1?'SolveSideUp':p<.01?'Scroll':'Next';
     if(action!==lastAction){
       lastAction=action;
       byId('action').textContent=action;
-      step.classList.toggle('back',live);
+      step.classList.toggle('back',done);
     }
     frame.classList.remove('unprinted');
   }
 
   // The opening runs once, then waits on the assembled print. Scrolling takes
   // control immediately. Clicking the signature repeats just the opening.
-  function distance(){return Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+  function distance(){return Math.max(1,(document.documentElement.scrollHeight-innerHeight)/end)}
+  function position(){
+    const p=clamp(scrollY/distance(),0,end);
+    return Math.abs(p-1)<.0003?1:p;
+  }
   function invalidate(){if(!pending)pending=requestAnimationFrame(tick)}
   function tick(now){
     pending=0;
@@ -422,7 +436,7 @@
       progress=progressAt(now-originTime);
       target=progress;
       window.scrollTo(0,Math.round(progress*distance()));
-      if(progress>=1)active=false;
+      if(progress>=end)active=false;
     } else {
       const span=lastTime?clamp(now-lastTime,1,54):16.7;
       const rate=reduce.matches?1:1-Math.exp(-span/75);
@@ -449,14 +463,14 @@
   }
   function jump(to){
     pause();finishIntro();
-    target=clamp(to);
+    target=clamp(to,0,end);
     window.scrollTo(0,Math.round(distance()*target));
     invalidate();
   }
   function transport(){
     if(elapsed<introLength)return finishIntro();
     if(active)return pause();
-    if(progress>.995){
+    if(progress>end-.005){
       if(!reduce.matches)return intro(0,true,true);
       progress=target=0;
     }
@@ -472,18 +486,23 @@
   for(const btn of choices.children)btn.addEventListener('click',()=>changeArt(btn));
   play.addEventListener('click',transport);
   step.addEventListener('click',()=>{
-    if(progress>.9)jump(0);
-    else jump(poses.find(v=>v>progress+.008)??1);
+    if(progress>end-.005)jump(end>1?1:0);
+    else if(progress>.9&&progress<1.02&&end>1){
+      // "SolveSideUp" starts the choreography at the current tide.
+      if(reduce.matches)jump(end);else if(!active)transport();
+    }else jump(poses.find(v=>v>progress+.008)??end);
   });
   window.addEventListener('scroll',()=>{
-    if(active)return;
+    // A viewport change can dispatch a clamped scroll before resize.
+    if(active||!ready||view.w!==frame.clientWidth||view.h!==frame.clientHeight)return;
     if(scrollY>0)finishIntro();
-    target=clamp(scrollY/distance());invalidate();
+    target=position();invalidate();
   },{passive:true});
   window.addEventListener('wheel',pause,{passive:true});
   window.addEventListener('touchstart',e=>{if(!play.contains(e.target))pause()},{passive:true});
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||e.target===level)return;
+    if(recall.key(e))return;
     if(e.key==='Escape'){finishIntro();pause()}
     if(e.key===' '&&e.target===document.body){e.preventDefault();transport()}
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -493,7 +512,7 @@
         const keys=[.42,1.35,2.32,3.05,3.92,4.46,5.31,6.47,7.24,introLength];
         const at=back?keys.filter(v=>v<elapsed-.05).pop()??keys[0]:keys.find(v=>v>elapsed+.05)??introLength;
         intro(at);
-      } else jump(back?poses.filter(n=>n<progress-.006).pop()??0:poses.find(n=>n>progress+.006)??1);
+      } else jump(back?poses.filter(n=>n<progress-.006).pop()??0:poses.find(n=>n>progress+.006)??end);
     }
     if(['Home','End','PageDown','PageUp','ArrowDown','ArrowUp'].includes(e.key))pause();
     if(['1','2','3'].includes(e.key)&&progress<.045){finishIntro();changeArt(choices.children[Number(e.key)-1])}
@@ -509,7 +528,7 @@
   dial.addEventListener('pointerdown',e=>{
     if(e.button!==0||drag)return;
     pause();
-    if(progress<.999)jump(1);
+    if(Math.abs(progress-1)>.001)jump(1);
     dial.setPointerCapture(e.pointerId);
     drag={angle:angle(e),value:requested,id:e.pointerId};
   });
@@ -521,15 +540,27 @@
     requested=Math.round(drag.value);drag.angle=angle(e);invalidate();
   });
   dial.addEventListener('lostpointercapture',()=>{drag=null});
-  level.addEventListener('input',()=>{pause();requested=level.valueAsNumber;invalidate()});
-  window.addEventListener('resize',()=>{target=clamp(scrollY/distance());measure()});
+  level.addEventListener('input',()=>{pause();requested=level.valueAsNumber;if(progress>1)jump(1);invalidate()});
+  window.addEventListener('resize',()=>{
+    if(!ready)return;
+    // Preserve the selected beat and review when the phone turns.
+    window.scrollTo(0,Math.round(distance()*target));
+    measure();
+  });
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){pause();if(booting)firstFrame=0}
     else if(booting){firstFrame=performance.now()-elapsed*1000;invalidate()}
   });
   reduce.addEventListener('change',()=>{if(reduce.matches)finishIntro();invalidate()});
+  const chapter=()=>location.hash==='#terrain'?1:location.hash==='#solvesideup'?end:null;
+  window.addEventListener('hashchange',()=>{
+    if(!ready)return;
+    jump(chapter()??0);progress=target;
+  });
   Promise.all([document.fonts.ready,byId('plate').decode(),sketch.decode()]).catch(console.warn).then(()=>{
-    progress=target=clamp(scrollY/distance());
+    const direct=chapter();
+    progress=target=direct??position();
+    if(direct)window.scrollTo(0,Math.round(direct*distance()));
     ready=true;
     booting=!progress&&!reduce.matches;
     elapsed=booting?0:introLength;

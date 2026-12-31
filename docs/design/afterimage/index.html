@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Afterimage · Abdullah Ansari</title>
   <link rel="stylesheet" href="proof.css">
+  <link rel="stylesheet" href="recall.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -38,6 +39,31 @@
         </div>
       </section>
       <div id="dial" aria-hidden="true"></div>
+      <section id="recall" aria-labelledby="journal" hidden inert>
+        <div id="question">
+          <p id="prompt">When did you last solve it?</p>
+          <em id="answer"></em>
+        </div>
+        <div id="credit">
+          <h2 id="journal"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M0 18h7l6-13 8 22 6-13h9" stroke="currentColor" stroke-width="3.4" fill="none"/></svg>SolveSideUp</h2>
+          <p>Coding practice journal</p>
+          <nav aria-label="SolveSideUp links"><a href="https://solvesideup.pages.dev/" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/trulyabdullah/SolveSideUp" target="_blank" rel="noopener">GitHub ↗</a></nav>
+        </div>
+        <div id="crown" aria-hidden="true" title="Turn to change the day"></div>
+        <input type="range" min="0" max="30" value="1" id="days" aria-label="Days since practice" aria-describedby="estimate">
+        <div id="grade">
+          <div id="sample">
+            <strong>Two Sum</strong>
+            <span id="status" aria-live="polite">Sample review · Day 7</span>
+          </div>
+          <div id="outcomes" role="group" aria-label="Compare review outcomes">
+            <button id="recalled" aria-pressed="false"><kbd>1</kbd> Recalled</button>
+            <button id="help" aria-pressed="false"><kbd>2</kbd> Needed help</button>
+            <button id="resetReview" aria-label="Reset sample review" title="Reset sample review">↺</button>
+          </div>
+        </div>
+        <div id="estimate">Drag the curve or turn the dial. Heat is an estimate.</div>
+      </section>
       <header>
         <button class="byline" id="signature" aria-label="Abdullah Ansari. Replay the opening."><span>Abdullah</span> <i>Ansari</i></button>
         <button id="play" aria-label="Play sequence"><span id="verb">Play</span><span id="glyph" aria-hidden="true"></span></button>
@@ -57,6 +83,7 @@
   <script src="terrain.js"></script>
   <script src="lens.js"></script>
   <script src="opening.js"></script>
+  <script src="recall.js"></script>
   <script src="sequence.js"></script>
 </body>
 </html>
