@@ -2,6 +2,8 @@
 
 A local title sequence for Abdullah Ansari. Open [index.html](index.html) directly. This folder stands on its own outside the portfolio’s routes and build inputs. It uses local assets only.
 
+The [project storyboard](PROJECTS.md) picks up after this study. SolveSideUp, LinkVault and RELAY are the three project chapters. Terrain and Pathfinding belong to the Lab.
+
 ## Watch
 
 On a fresh visit the cursors build the opening in eight seconds. The sequence waits on the finished print. Scroll or press Play for the remaining 20.6 seconds. Clicking the name repeats just the opening. Replay at the end plays both sections together.
