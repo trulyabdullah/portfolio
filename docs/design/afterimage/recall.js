@@ -208,7 +208,9 @@ const Recall=(()=>{
       }
       return index;
     }
-    function threads(t,ink){
+    function threads(t,ink,fold){
+      const shape=fold>.13?Vault.paper(view,fold):null;
+      const pick=ease(.073,.139,fold)*(1-ease(.47,.592,fold));
       if(t<=.012)return;
       const {w,h,X,Y,top,bottom,portrait}=L;
       const grips=ease(.016,.086,t)*(1-ease(.56,.72,t));
@@ -251,7 +253,9 @@ const Recall=(()=>{
         for(let i=0;i<=N;i++){
           const q=i/N;
           const dx=X(q*30);
-          if(!gpu&&returning&&i===reviewIndex)g.lineTo(dx,corner);
+          if(!gpu&&returning&&i===reviewIndex){
+            if(shape)g.lineTo(...shape(q,depth,dx,corner));else g.lineTo(dx,corner);
+          }
           const dy=graph[i]+depths[i]*depth;
           let x=dx,y=dy;
           if(flatten<1){
@@ -268,12 +272,14 @@ const Recall=(()=>{
             x=mix(mix(view.x+old[0]*view.r,bx,raised),dx,flatten);
             y=mix(mix(view.y+old[1]*view.r,by,raised),dy,flatten);
           }
+          if(shape)[x,y]=shape(q,depth,x,y);
           coords[i*2]=x;coords[i*2+1]=y;
           if(!gpu){if(!i)g.moveTo(x,y);else g.lineTo(x,y)}
         }
         const width=row?(portrait?.62:.82):clamp(w*.0022,1.95,4.6);
         if(gpu){
-          written=ribbonRow(written,alpha,width/2,returning?corner:coords[2*reviewIndex+1]);
+          const reset=shape?shape(7/30,depth,X(7),corner)[1]:corner;
+          written=ribbonRow(written,alpha,width/2,returning&&fold<.28?reset:coords[2*reviewIndex+1]);
         }else{
           g.lineWidth=width;
           if(light<1){
@@ -281,6 +287,13 @@ const Recall=(()=>{
           }
           if(light){
             g.globalAlpha=alpha*light;g.strokeStyle=returning?reviewRamps[outcome-1]:ramp;g.stroke();
+          }
+        }
+        if(pick&&(row===0||row===strands)){
+          for(const k of [0,60,120,180]){
+            const x=coords[k*2],y=coords[k*2+1],dir=(k/N-.5)*2;
+            square(x,y,5,blue,pick);
+            nib(x+(1-pick)*dir*w*.081,y+(1-pick)*(row?1:-1)*h*.084,pick,14,row?1.31:-1.67,k===60&&!row);
           }
         }
         if(!grips)continue;
@@ -306,7 +319,7 @@ const Recall=(()=>{
       for(const seed of seeds)nib(...seed);
     }
 
-    function jaws(pose,t){
+    function jaws(pose,t,fade){
       const {portrait,h}=L;
       const active=ease(.025,.095,t)*(1-ease(.562,.672,t));
       const fixed=ease(.065,.11,t)*(1-ease(.255,.34,t));
@@ -330,7 +343,7 @@ const Recall=(()=>{
           nib(x+Math.sin(theta)*reach,y-Math.cos(theta)*reach,fixed,11,theta-2.48);
         }
       }
-      const engaged=ease(.43,.603,t);
+      const engaged=ease(.43,.603,t)*fade;
       if(!engaged)return;
       const {font,rail,scale,thick,X}=L;
       const tick=scale*.095*thick;
@@ -342,7 +355,7 @@ const Recall=(()=>{
         const [x2,y2]=Optics.collar(pose,theta,long?.982:i%4?.853:.90,.095);
         line(x1,y1,x2,y2,long?ivory:'#cfcdbe',engaged*(long?.97:i%4?.34:.75),long?1.35:.85);
       }
-      const legible=ease(.578,.692,t);
+      const legible=ease(.578,.692,t)*fade;
       for(const i of points){
         text(i?(portrait?i:'DAY '+i):'SOLVED',X(i),rail+tick+font*1.45,i===7?pink:'#c8c5be',legible,
           i===0?'left':i===30?'right':'center',font);
@@ -356,10 +369,10 @@ const Recall=(()=>{
       }
     }
 
-    function face(t,value,core){
+    function face(t,value,core,fade){
       const {portrait,font}=L;
       const {x:cx,y:cy}=core,r=core.r*.916;
-      const a=ease(.49,.606,t);
+      const a=ease(.49,.606,t)*fade;
       if(!a)return;
       g.save();g.translate(cx,cy);g.globalAlpha=a;
       g.beginPath();g.arc(0,0,r*.764,0,tau);
@@ -388,17 +401,17 @@ const Recall=(()=>{
       if(arm)nib(cx+Math.sin(angle(value))*r*.88,cy-Math.cos(angle(value))*r*.88,arm,14,1.8,true);
     }
 
-    function reading(t,value){
+    function reading(t,value,fade){
       const {rail,X,Y,top,bottom,font,portrait,w,h}=L;
-      const presence=ease(.545,.72,t);
+      const presence=ease(.545,.72,t)*fade;
       if(!presence)return;
       const due=X(7);
       const grid=presence*.18;
       for(let i=0;i<=30;i+=portrait?2:1)line(X(i),top,X(i),bottom,'#b6b3a8',grid*.59,.7);
       for(let i=0;i<5;i++)line(X(0),Y(i*25),X(30),Y(i*25),'#ddd8c6',grid,.62);
       g.setLineDash([2,4]);line(due,top,due,rail,pink,presence*.74);g.setLineDash([]);
-      const show=ease(.694,.782,t);
-      const phase=outcome?ease(.42,1,flight):0;
+      const show=ease(.694,.782,t)*fade;
+      const phase=outcome?ease(.42,1,flight)*fade:0;
       const n=reviewGap(outcome);
       const at=outcome?mix(heat(value),heat(value-7,n),ease(.24,.42,flight)):heat(value);
       const x=X(value),y=Y(at);
@@ -437,7 +450,7 @@ const Recall=(()=>{
       const block=font*(label.length*.71+.64);
       const leftEdge=left?anchor-block+font*.35:anchor-font*.3;
       if(!outcome){
-        text(portrait?'DUE':'REVIEW DUE',due,top-font*1.42,pink,ease(.87,.975,t),'center',font);
+        text(portrait?'DUE':'REVIEW DUE',due,top-font*1.42,pink,ease(.87,.975,t)*fade,'center',font);
       }
       line(x,top-font*.36,x,rail+L.thick*L.scale*.114,color,show*.67,1.3);
       square(x,hand,marker,color,show);
@@ -511,7 +524,20 @@ const Recall=(()=>{
       if(!outcome)return day;
       return mix(from,7,ease(0,.24,flight))+reviewGap(outcome)*ease(.42,1,flight);
     }
-    function render(t,level,pose){
+    function fitHardware(pose,t){
+      const grip=ease(.079,.15,t)*(1-ease(.51,.575,t));
+      if(!grip)return;
+      for(const sign of [-1,1]){
+        const [x,y]=Optics.collar(pose,sign*half);
+        square(x,y,5,blue,grip);
+        nib(x+sign*(1-grip)*L.w*.07,y+(1-grip)*L.h*.077,grip,14,sign<0?1.67:-.28);
+      }
+      // Follow one point on the rotating rim right into the eyelet.
+      const [x,y]=Optics.project(pose.core,2.65,.88,-.19);
+      square(x,y,5,blue,grip);
+      nib(x-(1-grip)*L.w*.08,y-(1-grip)*L.h*.075,grip,16,-2.73,true);
+    }
+    function render(t,level,pose,fold=0){
       if(t<=0){
         if(entered){
           root.hidden=true;root.inert=true;entered=enabled=false;
@@ -521,8 +547,9 @@ const Recall=(()=>{
       }
       if(!entered){root.hidden=false;entered=true}
       if(!trace||trace.level!==level)trace=register(level);
-      enabled=t>.977;root.inert=!enabled;
-      if(!enabled){preview=0;if(outcome){day=1;outcome=0}}
+      enabled=t>.977&&fold<.072;root.inert=!enabled;
+      root.style.opacity=1-ease(.09,.215,fold);
+      if(!enabled){preview=0;if(outcome&&t<.977){day=1;outcome=0}}
       const value=readingDay();
 
       if(outcome&&flight<1)invalidate();
@@ -540,11 +567,15 @@ const Recall=(()=>{
         lastShown=value;
       }
       g.save();screen();
-      threads(t,pose.ink);
-      jaws(pose,t);
-      reading(t,value);
-      face(t,value,pose.core);
-      title(t,value);
+      if(fold<.62)threads(t,pose.ink,fold);
+      const fade=1-ease(.08,.163,fold);
+      if(fade){
+        jaws(pose,t,fade);
+        reading(t,value,fade);
+        title(t,value);
+      }
+      if(fold<.33)face(t,value,pose.core,1-ease(.157,.33,fold));
+      if(fold>0&&fold<.575)fitHardware(pose,fold);
       g.restore();
     }
     return {resize,split(pose,t){

@@ -1,6 +1,6 @@
 # Afterimage / Project sequence
 
-The [fourth local study](index.html) runs through [Terrain](index.html#terrain) to a working [SolveSideUp review](index.html#solvesideup). The [earlier cut](index.html?cut=terrain) ends at the tide dial. LinkVault and RELAY are planned.
+The [fifth local study](index.html) runs through [Terrain](index.html#terrain), a [SolveSideUp review](index.html#solvesideup) and [LinkVault](index.html#linkvault). RELAY is planned.
 
 ## Running order
 
@@ -38,9 +38,9 @@ Offer [live practice](https://solvesideup.pages.dev/) and [source](https://githu
 2. Pull a second impression through a narrow vertical slit. The middle of the page shows what travels through sync. Show only the data fields the implementation actually sends. Keep a clear distinction between encrypted content and visible metadata.
 3. The copy arrives on the right, still unreadable. Unlock the receiving device to recover the line in its original typography. Pull the connection apart and search the copy locally.
 
-Use a diagram with a fixed sample in the first study. Label the viewpoints and show the real product separately. Confirm the payload format before showing a literal server record. No visitor credentials or private bookmarks enter the scene.
+The fifth study uses four sample bookmarks. The unfolded chart becomes an orange bookmark with a sliding lock. Its rollers and the phone display use bytes from an encrypted local snapshot. The revision remains visible. The receiver can search the last copy offline while edits wait on the laptop. See the [interaction notes](README.md#linkvault) for the differences from the product.
 
-[Open LinkVault](https://linkvault-736.pages.dev/). The repository URL is still open. A follow-up note can show how imports handle the same bookmark twice.
+[Open LinkVault](https://linkvault-736.pages.dev/). [Browse the source](https://github.com/trulyabdullah/LinkVault). A follow-up note can show how imports handle the same bookmark twice.
 
 ## 03 / RELAY
 

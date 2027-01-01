@@ -1,14 +1,14 @@
-# Afterimage, fourth study
+# Afterimage, fifth study
 
 A local title sequence for Abdullah Ansari. Open [index.html](index.html) directly. This folder stands on its own outside the portfolio’s routes and build inputs. It uses local assets only.
 
-The first project chapter is [SolveSideUp](index.html#solvesideup). The [storyboard](PROJECTS.md) also covers LinkVault and RELAY, which are still planned. Terrain and Pathfinding are Lab experiments.
+The first two projects are [SolveSideUp](index.html#solvesideup) and [LinkVault](index.html#linkvault). The [storyboard](PROJECTS.md) also covers the planned RELAY chapter. Terrain and Pathfinding are Lab experiments.
 
 ## Watch
 
-On a fresh visit the cursors build the opening in eight seconds. The sequence waits on the finished print. Scroll or press Play for the remaining 31.3 seconds. Clicking the name repeats just the opening. Replay at the end plays the entire sequence.
+On a fresh visit the cursors build the opening in eight seconds. The sequence waits on the finished print. Scroll or press Play for the remaining 47.7 seconds. An early scroll speeds up the remaining cursor work, then catches up to the requested scroll position. Clicking the name repeats just the opening. Replay at the end plays the entire sequence.
 
-Start at [Terrain](index.html#terrain) and press **SolveSideUp** to play just the last transition. Open the [earlier cut](index.html?cut=terrain) for a comparison that ends at the tide dial.
+Start at [Terrain](index.html#terrain) and press **SolveSideUp**, or start at [SolveSideUp](index.html#solvesideup) and press **LinkVault**. The shorter cuts can still end at [Terrain](index.html?cut=terrain) or [SolveSideUp](index.html?cut=solvesideup).
 
 Drag any letter in *yesterday* on the settled print. A pair of cursors grips it and pulls it back into register when released. On a phone, drag sideways to leave vertical scrolling free.
 
@@ -26,17 +26,20 @@ Use the left and right arrows to step through held frames, including the opening
 
 | After Play | What to watch |
 | --- | --- |
-| 0–2.0 s | Keep the n from “finished”, the o from “looked” and the t from “It”. Pull y, e and t out of “yesterday” and keep the period. |
-| 2.0–3.3 s | The swarm strips the print to pencil. A red cursor underlines *not yet.* In Pencil mode the same gesture uncovers ink. |
-| 3.3–5.5 s | The first plate returns. Each letter is lifted, compressed and drawn into the pupil. The period returns to the red point. |
-| 5.5–7.7 s | The mechanical iris is visible through the printed eyelids. Both share a centre and scale as the blades close. |
-| 7.7–10.0 s | Pull back and hold. Two cursors stretch a blue selection across the stationary lens. The red cursor closes on the rotation handle. |
-| 10.0–12.4 s | The red cursor turns the assembly. The selection separates into two planes. Smaller pointers hold the pins as the six parts move apart. |
-| 12.4–16.3 s | Hold the exploded view. Close the gap, release the selection and nudge the index into place. |
-| 16.3–20.6 s | The aperture opens on a contour print. The ring now controls the tide. |
-| 20.6–22.8 s | The cursors pin the current shoreline and grip the collar at six o’clock. |
-| 22.8–27.2 s | The engraved scale opens out into a 30-day ruler. The iris takes up position above it. The ink lifts into a twisting ribbon and cools into the graph. |
-| 27.2–31.3 s | The index travels to day one. Cursors carry the letters of *yesterday.* back to the page. The last one brings the period. |
+| 0–2.8 s | Keep the n from “finished”, the o from “looked” and the t from “It”. Pull y, e and t out of “yesterday” and keep the period. |
+| 2.8–4.8 s | The swarm strips the print to pencil. A red cursor underlines *not yet.* In Pencil mode the same gesture uncovers ink. |
+| 4.8–8.2 s | The first plate returns. Each letter is lifted, compressed and drawn into the pupil. The period returns to the red point. |
+| 8.2–11.2 s | The mechanical iris is visible through the printed eyelids. Both share a centre and scale as the blades close. |
+| 11.2–13.5 s | Pull back and hold. Two cursors stretch a blue selection across the stationary lens. The red cursor closes on the rotation handle. |
+| 13.5–15.9 s | The red cursor turns the assembly. The selection separates into two planes. Smaller pointers hold the pins as the glass and carrier move apart. |
+| 15.9–20.7 s | The vanes turn on brass pivots. The guide posts extend and the copper ribbon flexes between sockets. Close the gap, release the selection and nudge the index into place. |
+| 20.7–25.0 s | The aperture opens on a contour print. The ring now controls the tide. |
+| 25.0–27.2 s | The cursors pin the current shoreline and grip the collar at six o’clock. |
+| 27.2–31.6 s | The engraved scale opens out into a 30-day ruler. The iris takes up position above it. The ink lifts into a twisting ribbon and cools into the graph. |
+| 31.6–35.7 s | The index travels to day one. Cursors carry the letters of *yesterday.* back to the page. The last one brings the period. |
+| 35.7–39.8 s | Hold the review. Eight cursors grab both edges of the plotted lines and raise them into a strip. |
+| 39.8–43.6 s | Fold the outer thirds across the centre. The dial shrinks into an eyelet and the ruler closes over the bookmark. |
+| 43.6–47.7 s | The engraved rollers align. Two Sum is now a saved link on the laptop and a fragment of an encrypted snapshot on the phone. |
 
 The blue handles are part of the choreography. Scrub the turn with the scroll wheel or the arrow keys. The tide ring and day dial both accept direct input.
 
@@ -60,13 +63,21 @@ The separate Two Sum example grades the **day seven** review. Hover or focus a c
 
 The longest visible run of the last shoreline supplies the starting line. A fully submerged map uses the red engraving. The two edges of the collar follow the same projection as their cursor grips. The fine strokes use WebGL triangle strips with a Canvas 2D fallback. The day marker and letters share the opening’s cursor layer.
 
+## LinkVault
+
+Pull the bookmark down or click it to unlock the sample phone. Push it back or press Escape to lock it. The bookmark also accepts the up and down arrows. Drag the phone cable loose or select **Go offline**, change a favorite on the laptop, and search for *design* on the phone. Cycle the two matches. Clear the search and reconnect to see the new revision arrive.
+
+This single-page simulation uses a temporary, non-exportable Web Crypto key. It encrypts the four sample records together with AES-GCM and a new IV on each edit. The hex is a real ciphertext fragment. The receiving view holds the last encrypted snapshot in memory and decrypts it on unlock. The cable controls a simulated connection. No accounts, passphrases, persistent storage or remote writes are involved. Reload to reset the library.
+
+The product’s [vault encryption](https://github.com/trulyabdullah/LinkVault/blob/4ffdbc9/src/services/vaultCrypto.ts) and [cloud store](https://github.com/trulyabdullah/LinkVault/blob/4ffdbc9/src/services/cloudStore.ts) informed this example. The production app also handles credential wrapping, real cloud revisions and persistent caching.
+
 ## Playback checks
 
 The pencil wipe reuses a torn edge for each direction. The drawing moves by the opposite amount inside its mask to keep the eye in register. Resizing recalculates both edges and the cursor positions.
 
 A worker prepares the contour drawings for nearby water levels while the main thread draws the red shoreline at the exact tide. Browsers without worker canvas support draw the contours on the main thread. The ring, readouts and selected water level work in both modes.
 
-From the repository root, run `npx playwright test tests/afterimage.spec.ts` to check alignment, reverse scrolling, resizing, rapid tide changes, touch and review decisions. For a visual comparison, play the sequence at normal speed and watch the paper edge around 1–4 seconds after Play and the moving coast around 16–19 seconds.
+From the repository root, run `npx playwright test tests/afterimage.spec.ts` to check alignment, reverse scrolling, resizing, rapid tide changes, touch and review decisions. For a visual comparison, play the sequence at normal speed and watch the paper edge around 2–7 seconds after Play, the optical match at 8–11 seconds, the moving coast at 21–24 seconds and the folds at 39–43 seconds.
 
 ## Artwork sources
 

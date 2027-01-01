@@ -8,6 +8,7 @@
   <title>Afterimage · Abdullah Ansari</title>
   <link rel="stylesheet" href="proof.css">
   <link rel="stylesheet" href="recall.css">
+  <link rel="stylesheet" href="vault.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -64,6 +65,42 @@
         </div>
         <div id="estimate">Drag the curve or turn the dial. Heat is an estimate.</div>
       </section>
+      <section id="vault" hidden inert aria-labelledby="vName">
+        <div id="vMast">
+          <h2 id="vName"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 10l3-3a7 7 0 0 1 10 10l-3 3M20 22l-3 3A7 7 0 0 1 7 15l3-3M11 21l10-10"/></svg>LinkVault</h2>
+          <nav aria-label="LinkVault links"><a href="https://linkvault-736.pages.dev/" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/trulyabdullah/LinkVault" target="_blank" rel="noopener">GitHub ↗</a></nav>
+        </div>
+        <section class="device" id="vSource" aria-label="Laptop">
+          <div class="vLabel">Laptop <span id="vCount"></span></div>
+          <h3 id="vTitle"></h3>
+          <div id="vUrl" class="vUrl"></div>
+          <div class="vTools"><button id="vPrev" aria-label="Previous bookmark">←</button><button id="vNext" aria-label="Next bookmark">→</button>
+            <button id="vStar" aria-pressed="false"><span aria-hidden="true">☆</span> Favorite</button>
+          </div>
+        </section>
+        <button id="vPull" aria-pressed="false" aria-describedby="vHint">
+          <span id="vHint">↓ Pull to unlock</span>
+        </button>
+        <button id="vJack" title="Pull to disconnect the phone" aria-label="Disconnect phone cable"></button>
+        <section class="device" id="vTarget" aria-label="Phone">
+          <div class="vLabel">Phone <span id="vLock">Locked</span></div>
+          <div id="vPrivate">
+            <div id="vCipher" aria-hidden="true"></div>
+            <div class="vUrl" id="vSealed">Encrypted copy</div>
+            <button id="vUnlock">Unlock phone ↗</button>
+          </div>
+          <div id="vPublic" hidden>
+            <h3 id="vFound"></h3>
+            <div class="vUrl" id="vFoundUrl"></div>
+            <label id="vFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="vQuery" type="search" maxlength="64" aria-label="Search phone bookmarks" autocomplete="off" placeholder="Search this phone"></label>
+            <button id="vMatches" hidden></button>
+          </div>
+        </section>
+        <div id="vFoot">
+          <div><span class="vLabel">Sample vault</span><p id="vState" aria-live="polite"></p></div>
+          <button id="vSync" aria-pressed="true" aria-label="Sync phone"><svg viewBox="0 0 42 20" aria-hidden="true"><path d="M0 10h9m14-3h5m-5 6h5M9 4h8v12H9zM42 10h-8m-9-6h9v12h-9z"/></svg><span>Go offline</span></button>
+        </div>
+      </section>
       <header>
         <button class="byline" id="signature" aria-label="Abdullah Ansari. Replay the opening."><span>Abdullah</span> <i>Ansari</i></button>
         <button id="play" aria-label="Play sequence"><span id="verb">Play</span><span id="glyph" aria-hidden="true"></span></button>
@@ -84,6 +121,7 @@
   <script src="lens.js"></script>
   <script src="opening.js"></script>
   <script src="recall.js"></script>
+  <script src="vault.js"></script>
   <script src="sequence.js"></script>
 </body>
 </html>

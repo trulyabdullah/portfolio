@@ -20,25 +20,37 @@
   const tau=Math.PI*2;
   const surface=byId('press'),signature=byId('signature'),point=byId('point');
   const introLength=8;
-  // Allow the selection an extra 2.2 s without slowing the eye or the tide.
-  const base=18400,extra=2200,pickup=.417,drop=.768;
-  // Keep the original scroll distances and timings up to Terrain. The
-  // archived cut can still be opened with ?cut=terrain.
-  const end=new URLSearchParams(location.search).get('cut')==='terrain'?1:1.58;
-  document.querySelector('main').style.height=(100+670*end)+(CSS.supports('height','1lvh')?'lvh':'vh');
-  const stamp=p=>base*p+extra*clamp((p-pickup)/(drop-pickup));
-  const progressAt=ms=>{
-    if(ms<=stamp(pickup))return clamp(ms/base);
-    if(ms>=stamp(drop))return clamp((ms-extra)/base,0,end);
-    return pickup+(ms-stamp(pickup))/(base+extra/(drop-pickup));
-  };
+  // One set of optical poses, two independent clocks. Space out the proof
+  // and the iris without stretching the entire scroll or the later chapters.
+  // Columns are pose, screen heights, and milliseconds from Play.
+  const track=[
+    [0,0,0],[.065,.53,1450],[.144,1.34,3520],[.163,1.82,4790],
+    [.239,2.56,6670],[.304,3.16,8220],[.358,3.75,9710],[.417,4.34,11200],
+    [.54,5.15,14235],[.608,5.68,15915],[.641,6.15,17600],[.768,7.02,20735],
+    [1,8.56,25004],[1.58,12.45,35676],
+    [1.638,13.07,37330],[2.2,16.92,47690]
+  ];
+  function convert(value,from,to){
+    for(let i=1;i<track.length;i++){
+      const a=track[i-1],b=track[i];
+      if(value<=b[from])return lerp(a[to],b[to],clamp((value-a[from])/(b[from]-a[from])));
+    }
+    return track.at(-1)[to];
+  }
+  const cut=new URLSearchParams(location.search).get('cut');
+  const solve=1.58,end=cut==='terrain'?1:cut==='solvesideup'?solve:2.2;
+  const length=convert(end,0,1);
+  document.querySelector('main').style.height=(100+length*100)+(CSS.supports('height','1lvh')?'lvh':'vh');
+  const stamp=p=>convert(p,0,2);
+  const progressAt=ms=>Math.min(end,convert(ms,2,0));
   let elapsed=0,firstFrame=0,booting=false,follow=false,ready=false;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const poses=[0,.04,.085,.15,.21,.304,.358,.417,.479,.507,.536,.575,.616,.68,.743,.793,.841,1];
-  if(end>1)for(const beat of [.09,.204,.332,.466,.598,.743,.856,1])poses.push(1+beat*(end-1));
+  if(end>1)for(const beat of [.09,.204,.332,.466,.598,.743,.856,1])poses.push(1+beat*(solve-1));
+  if(end>solve)for(const beat of [.126,.225,.32,.415,.513,.625,.808,1])poses.push(solve+(end-solve)*beat);
   const map=Terrain.chart();
   let drawLens,view,art,pending=0,active=false,target=0,progress=0;
-  let lastTime=0,originTime=0,requested=58,drag=null;
+  let lastTime=0,originTime=0,requested=58,drag=null,playUntil=end;
   const count=1152;
   const flock=Array.from({length:count},(_,i)=>({
     team:i%9,t:noise(),offset:noise()-.5,angle:noise(),size:noise(),speed:noise(),depth:noise()
@@ -46,6 +58,7 @@
 
   const press=Opening.press({surface,pen,flock,pointer,signature,roman,word,point});
   const recall=Recall.chapter({pen,pointer,flock,invalidate,reduce,pause});
+  const vault=Vault.chapter({pen,pointer,invalidate,reduce,pause});
   surface.hidden=true;
   function measure() {
     if(!ready)return;
@@ -66,7 +79,7 @@
     const hidden=type.hidden;type.hidden=false;
     view.px=art.px;view.py=art.py;view.iw=art.w;
     press.arrange(view,art);
-    recall.resize(view);
+    recall.resize(view);vault.resize(view);
     type.hidden=hidden;
     invalidate();
   }
@@ -285,9 +298,18 @@
 
       // As the carriage opens, the smaller teams take the moving fasteners.
       // Anchor each tip to a pin at its actual spin and depth.
+      if(pose.fan>0){
+        const z=pose.slideBarrel-.12-.602*pose.fan;
+        for(let j=0;j<3;j++){
+          const a=j*tau/3+.31+pose.turnBarrel;
+          const pin=Optics.project(pose,a,.954,z);
+          const on=ease(.16,.58,pose.fan);
+          handle(pin,on*.8,true);hold(pin,plane(0,0,z),on,.64);
+        }
+      }
       const pins=[
         [pose.turnBarrel+Math.PI/8,.958,front],
-        [pose.turnBack,.865,back],
+        [pose.turnBack,.865,(pose.slideLeaves??pose.slideBack)-.051],
         [pose.turnCam+tau/20,.904,pose.slideCam-.09],
         [pose.turnGlass+Math.PI/6,.704,pose.slideGlass+.043],
         [pose.turnLock+Math.PI/6,.78,pose.slideLock+.119],
@@ -337,17 +359,18 @@
   function render() {
     if(!view)return;
     const at=reduce.matches?poses.reduce((a,b)=>Math.abs(b-progress)<Math.abs(a-progress)?b:a):progress;
-    const p=Math.min(1,at),study=end>1?clamp((at-1)/(end-1)):0;
+    const p=Math.min(1,at),study=clamp((at-1)/(solve-1));
+    const fold=end>solve?clamp((at-solve)/(end-solve)):0;
     const printing=elapsed<introLength,live=p>=.905&&study<.04,done=at>=end-.005;
     pen.resetTransform();pen.globalAlpha=1;pen.clearRect(0,0,canvas.width,canvas.height);
     image.hidden=falloff.hidden=p>.464;
     type.hidden=p>.294;
-    lens.style.visibility=p>.258?'visible':'hidden';
+    lens.style.visibility=p>.258&&fold<.62?'visible':'hidden';
     // Only the readout and printed contour bands use integer percentages.
     const tide=lerp(49,requested,ease(.796,.91,p));
     const water=Math.round(tide);
     const pose=Optics.pose(view,p,tide);
-    lens.style.opacity='1';
+    lens.style.opacity=1-ease(.51,.62,fold);
     pupil(p,pose);
     if(printing){
       if(surface.hidden){
@@ -364,15 +387,18 @@
       if(!surface.hidden){surface.hidden=true;press.reset();signature.disabled=false}
       if(p<=.464)compose(p,pose);
     }
-    if(p>.258){
+    if(p>.258&&fold<.62){
+      pose.macro=p<.432;
       if(!drawLens)setupLens();
       pose.roll+=.036*ease(.694,.746,p)*(1-ease(.757,.777,p));
       if(study>0)recall.split(pose,study);
+      if(fold>0)Vault.takeApart(pose,view,fold);
       pose.ink=drawLens(view,pose);
       mount(p,pose);
     }
     map(view,tide,ease(.758,.899,p),1-ease(.094,.34,study));
-    recall.render(study,water,pose);
+    recall.render(study,water,pose,fold);
+    vault.render(fold);
     if(water!==lastLevel){
       lastLevel=water;
       const land=Terrain.landAt(water);
@@ -399,7 +425,9 @@
       frame.classList.toggle('playing',active);
       lastState=state;
     }
-    const action=done?(end>1?'Terrain':'Back to print'):live&&end>1?'SolveSideUp':p<.01?'Scroll':'Next';
+    const back=end>solve?'SolveSideUp':end>1?'Terrain':'Back to print';
+    const action=done?back:live&&end>1?'SolveSideUp':
+      study>.97&&fold<.08&&end>solve?'LinkVault':p<.01?'Scroll':'Next';
     if(action!==lastAction){
       lastAction=action;
       byId('action').textContent=action;
@@ -410,10 +438,11 @@
 
   // The opening runs once, then waits on the assembled print. Scrolling takes
   // control immediately. Clicking the signature repeats just the opening.
-  function distance(){return Math.max(1,(document.documentElement.scrollHeight-innerHeight)/end)}
+  function distance(){return Math.max(1,(document.documentElement.scrollHeight-innerHeight)/length)}
+  function scrollPosition(p){return Math.round(convert(p,0,1)*distance())}
   function position(){
-    const p=clamp(scrollY/distance(),0,end);
-    return Math.abs(p-1)<.0003?1:p;
+    const p=Math.min(end,convert(scrollY/distance(),1,0));
+    return Math.abs(p-1)<.0003?1:Math.abs(p-solve)<.0003?solve:p;
   }
   function invalidate(){if(!pending)pending=requestAnimationFrame(tick)}
   function tick(now){
@@ -424,8 +453,12 @@
     const maxAdvance=66;
     if(booting){
       if(!firstFrame)firstFrame=now;
-      firstFrame=Math.max(firstFrame,now-elapsed*1000-maxAdvance);
-      elapsed=clamp((now-firstFrame)/(1000*introLength))*introLength;
+      // If the visitor scrolls through the credits, finish printing in
+      // fast motion while retaining their requested destination.
+      const hurry=target>0?Math.min(5,2.25+target*19):1;
+      const dt=clamp(now-firstFrame-elapsed*1000,0,maxAdvance);
+      elapsed=Math.min(introLength,elapsed+dt*hurry/1000);
+      firstFrame=now-elapsed*1000;
       if(elapsed>=introLength){
         booting=false;
         if(follow){active=true;originTime=now;follow=false}
@@ -433,14 +466,21 @@
     }
     if(active){
       originTime=Math.max(originTime,now-stamp(progress)-maxAdvance);
-      progress=progressAt(now-originTime);
+      progress=Math.min(playUntil,progressAt(now-originTime));
       target=progress;
-      window.scrollTo(0,Math.round(progress*distance()));
-      if(progress>=end)active=false;
-    } else {
+      window.scrollTo(0,scrollPosition(progress));
+      if(progress>=playUntil)active=false;
+    } else if(!booting){
       const span=lastTime?clamp(now-lastTime,1,54):16.7;
-      const rate=reduce.matches?1:1-Math.exp(-span/75);
-      progress=lerp(progress,target,rate);
+      const early=progress<.47&&target<.8;
+      const rate=reduce.matches?1:1-Math.exp(-span/(early?116:75));
+      let next=lerp(progress,target,rate);
+      if(early&&!reduce.matches&&target>progress){
+        // Preserve readable in-betweens on a fast wheel. Direct chapter
+        // jumps, backwards scrubs and reduced motion stay immediate.
+        next=Math.min(next,progressAt(stamp(progress)+span*4.6));
+      }
+      progress=next;
       if(Math.abs(target-progress)<.00007)progress=target;
     }
     lastTime=now;
@@ -464,12 +504,13 @@
   function jump(to){
     pause();finishIntro();
     target=clamp(to,0,end);
-    window.scrollTo(0,Math.round(distance()*target));
+    window.scrollTo(0,scrollPosition(target));
     invalidate();
   }
-  function transport(){
+  function transport(until=end){
     if(elapsed<introLength)return finishIntro();
     if(active)return pause();
+    playUntil=until;
     if(progress>end-.005){
       if(!reduce.matches)return intro(0,true,true);
       progress=target=0;
@@ -484,25 +525,28 @@
     invalidate();
   }
   for(const btn of choices.children)btn.addEventListener('click',()=>changeArt(btn));
-  play.addEventListener('click',transport);
+  play.addEventListener('click',()=>transport());
   step.addEventListener('click',()=>{
-    if(progress>end-.005)jump(end>1?1:0);
+    if(progress>end-.005)jump(end>solve?solve:end>1?1:0);
+    else if(progress>solve-.019&&progress<solve+.05&&end>solve){
+      if(reduce.matches)jump(end);else if(!active)transport();
+    }
     else if(progress>.9&&progress<1.02&&end>1){
       // "SolveSideUp" starts the choreography at the current tide.
-      if(reduce.matches)jump(end);else if(!active)transport();
+      if(reduce.matches)jump(solve);else if(!active)transport(solve);
     }else jump(poses.find(v=>v>progress+.008)??end);
   });
   window.addEventListener('scroll',()=>{
     // A viewport change can dispatch a clamped scroll before resize.
     if(active||!ready||view.w!==frame.clientWidth||view.h!==frame.clientHeight)return;
-    if(scrollY>0)finishIntro();
+    if(scrollY>0&&(!booting||scrollY>distance()*6))finishIntro();
     target=position();invalidate();
   },{passive:true});
   window.addEventListener('wheel',pause,{passive:true});
   window.addEventListener('touchstart',e=>{if(!play.contains(e.target))pause()},{passive:true});
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||e.target===level)return;
-    if(recall.key(e))return;
+    if(vault.key(e)||recall.key(e))return;
     if(e.key==='Escape'){finishIntro();pause()}
     if(e.key===' '&&e.target===document.body){e.preventDefault();transport()}
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -544,7 +588,7 @@
   window.addEventListener('resize',()=>{
     if(!ready)return;
     // Preserve the selected beat and review when the phone turns.
-    window.scrollTo(0,Math.round(distance()*target));
+    window.scrollTo(0,scrollPosition(target));
     measure();
   });
   document.addEventListener('visibilitychange',()=>{
@@ -552,7 +596,8 @@
     else if(booting){firstFrame=performance.now()-elapsed*1000;invalidate()}
   });
   reduce.addEventListener('change',()=>{if(reduce.matches)finishIntro();invalidate()});
-  const chapter=()=>location.hash==='#terrain'?1:location.hash==='#solvesideup'?end:null;
+  const chapter=()=>location.hash==='#terrain'?1:location.hash==='#solvesideup'?Math.min(end,solve):
+    location.hash==='#linkvault'?end:null;
   window.addEventListener('hashchange',()=>{
     if(!ready)return;
     jump(chapter()??0);progress=target;
@@ -560,7 +605,7 @@
   Promise.all([document.fonts.ready,byId('plate').decode(),sketch.decode()]).catch(console.warn).then(()=>{
     const direct=chapter();
     progress=target=direct??position();
-    if(direct)window.scrollTo(0,Math.round(direct*distance()));
+    if(direct)window.scrollTo(0,scrollPosition(direct));
     ready=true;
     booting=!progress&&!reduce.matches;
     elapsed=booting?0:introLength;
