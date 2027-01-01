@@ -1,5 +1,12 @@
 # Afterimage / Project sequence
 
+## Design reviews
+
+Stop after Stage 1 for Abdullah to review the full sequence before starting camera navigation (Stage 2).
+Before Stage 3, remind Abdullah to review the individual design direction of **each** personal page.
+Show the composition, material, entry, signature interaction and return for each page separately.
+Wait for his direction on that page before implementing it. RELAY stays on hold while it is in testing.
+
 The [fifth local study](index.html) runs through [Terrain](index.html#terrain), a [SolveSideUp review](index.html#solvesideup) and [LinkVault](index.html#linkvault). RELAY is planned.
 
 ## Running order

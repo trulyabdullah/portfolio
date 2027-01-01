@@ -4,6 +4,12 @@ const proof = new URL('../docs/design/afterimage/index.html', import.meta.url).h
 // Sample the actual held frames so these checks work independently of refresh rate.
 test.use({ reducedMotion: 'reduce' });
 
+// Distances in screen heights. The project choreography stays the same
+// length when the prelude changes.
+const terrain = 9.84;
+const solve = terrain + 3.89;
+const vault = solve + 4.47;
+
 async function seek(page: Page, position: number) {
   await page.evaluate(p => scrollTo(0, p * innerHeight), position);
   await page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
@@ -32,6 +38,25 @@ test('the graphite stays registered while the same torn edge moves across the pr
   expect(await cut()).toEqual(first);
   await seek(page, 0);
   expect((await cut()).mask).toBe('none');
+});
+
+test('the half-second holds between the pupil and the grips, including in reverse', async ({page}) => {
+  await page.goto(proof + '#half-second');
+  const half = page.locator('#half');
+  await expect(half).toHaveAccessibleName('I can spend a week on half a second.');
+  await expect(half).toHaveCSS('opacity', '1');
+  for (const size of [{width: 1280,height: 720},{width: 390,height: 844}]) {
+    await page.setViewportSize(size);
+    await seek(page, 5.7);
+    const bounds = (await half.locator('em').boundingBox())!;
+    expect(bounds.x).toBeGreaterThan(0);
+    expect(bounds.x + bounds.width).toBeLessThan(size.width * (size.width > size.height ? .49 : 1));
+    await seek(page, 6.43);
+    await expect(half).toBeHidden();
+    await seek(page, 5.7);
+    await expect(half).toBeVisible();
+    await expect(half.locator('em span').nth(6)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  }
 });
 
 test('the first answer returns, then follows the day and the review decision', async ({page}) => {
@@ -64,9 +89,9 @@ test('the review stays playable after reversing to a submerged map on a phone', 
   await expect(page.locator('#frame')).toBeVisible();
   await page.locator('#level').press('End');
   await expect(page.locator('#land')).toHaveText('0% land');
-  await seek(page, 9.83);
+  await seek(page, terrain + 1.27);
   await expect(page.locator('#recall')).toHaveAttribute('inert', '');
-  await seek(page, 12.45);
+  await seek(page, solve);
   const days = page.locator('#days');
   const box = (await days.boundingBox())!;
   await page.touchscreen.tap(box.x + box.width * 14 / 30, box.y + box.height / 2);
@@ -77,7 +102,7 @@ test('the review stays playable after reversing to a submerged map on a phone', 
   await page.setViewportSize({width: 390, height: 844});
   await expect(page.locator('#answer')).toHaveText('tomorrow.');
   await expect(page.locator('#recall')).not.toHaveAttribute('inert', '');
-  await seek(page, 8.56);
+  await seek(page, terrain);
   await expect(page.locator('#recall')).toBeHidden();
   await expect(page.locator('#level')).toHaveValue('88');
   await page.locator('#step').tap();
@@ -112,9 +137,9 @@ test('the bookmark follows the review and the phone retains its encrypted offlin
   await page.goto(proof + '#solvesideup');
   await page.locator('#help').click();
   await expect(page.locator('#answer')).toHaveText('tomorrow.');
-  await seek(page, 14.45);
+  await seek(page, solve + 2);
   await expect(page.locator('#recall')).toHaveAttribute('inert', '');
-  await seek(page, 16.92);
+  await seek(page, vault);
   await expect(page.locator('#vState')).toContainText('Synced rev 1');
   const seal = await page.locator('#vCipher').innerText();
   expect(seal.replace(/\s/g, '')).toMatch(/^[A-F0-9]{48}$/);
@@ -166,7 +191,7 @@ test('the printed contours catch up with fast changes of tide and viewport', asy
   });
   for (const size of [{width: 1240, height: 710}, {width: 390, height: 844}]) {
     await page.setViewportSize(size);
-    await seek(page, 8.56);
+    await seek(page, terrain);
     await expect(page.locator('#level')).toBeVisible();
     for (const [level, land, min, max] of [[20, 86, .15, .45], [88, 0, 0, .01], [58, 39, .04, .15]] as const) {
       await page.locator('#level').evaluate(async (dial: HTMLInputElement, target) => {

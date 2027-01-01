@@ -34,7 +34,7 @@ const Opening=(() => {
   function press({surface,pen,flock,pointer,signature,roman,word,point}) {
     const g=surface.getContext('2d'),texture=proofTexture();
     const pattern=g.createPattern(texture,'repeat');
-    document.getElementById('type').style.setProperty('--tooth','url('+texture.toDataURL()+')');
+    document.getElementById('frame').style.setProperty('--tooth','url('+texture.toDataURL()+')');
     const groups=[roman.textContent,word.firstChild.textContent].map((copy,j)=>{
       const parent=j?word:roman;
       const letters=[...copy].map(ch=>{

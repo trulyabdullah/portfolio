@@ -39,6 +39,16 @@ main{height:770vh;height:770lvh}
 #correction{display:block;width:max-content;font-size:min(13.4vw,24vh);letter-spacing:-.062em;line-height:.97;margin-left:.026em;transform-origin:4% 50%;font-kerning:normal}
 #point{display:inline-block;letter-spacing:0;margin-left:.01em}
 #lens,#crowd{display:block}
+#half{position:absolute;left:5.9%;top:49%;margin:0;transform:translateY(-50%);pointer-events:none;line-height:1.04}
+#half>span,#half>em{display:block;width:max-content;white-space:pre}
+#half>span{margin-left:.09em;font-size:min(3.42vw,6vh);letter-spacing:-.04em}
+#half>em{font-size:min(6.35vw,11vh);letter-spacing:-.057em;font-variant-ligatures:none}
+#half em span{display:inline-block;padding:.17em .22em;margin:-.17em -.22em;mask-image:var(--tooth);mask-size:240px 168px;transform-origin:50% 80%}
+@media(max-aspect-ratio:4/5){
+  #half{left:9%;top:73%}
+  #half>span{font-size:6.4vw}
+  #half>em{font-size:12.1vw}
+}
 #chart,#shade{position:absolute;inset:0;pointer-events:none}
 #chart{overflow:hidden;opacity:0}
 #shade{will-change:transform}

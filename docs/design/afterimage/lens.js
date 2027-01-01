@@ -642,8 +642,14 @@ const Optics = (() => {
     if(p<.608){
       const {w,h,mobile}=view;
       const held=Math.min(w*.294,h*.308);
+      // Leave the print at the centre of the glass. The grips follow the
+      // same projection as the barrel when it comes back from the margin.
+      const margin=ease(.417,.438,p)*(1-ease(.461,.505,p));
+      result.x+=mobile?0:w*.209*margin;
+      result.y-=mobile?h*.16*margin:0;
       const end=opticsAt(view,.58,level);
-      result.r=mix(mix(start.r,held,ease(.417,.466,p)),end.r,rack);
+      result.r=mix(mix(start.r,held,ease(.417,.438,p)),end.r,rack);
+      result.r=mix(result.r,Math.min(w*(mobile?.382:.219),h*(mobile?.206:.344)),margin);
       result.tilt=mix(start.tilt,end.tilt,rack);
       result.roll=mix(start.roll,end.roll,ease(.512,.564,p));
     }

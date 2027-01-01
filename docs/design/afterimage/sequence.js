@@ -26,9 +26,10 @@
   const track=[
     [0,0,0],[.065,.53,1450],[.144,1.34,3520],[.163,1.82,4790],
     [.239,2.56,6670],[.304,3.16,8220],[.358,3.75,9710],[.417,4.34,11200],
-    [.54,5.15,14235],[.608,5.68,15915],[.641,6.15,17600],[.768,7.02,20735],
-    [1,8.56,25004],[1.58,12.45,35676],
-    [1.638,13.07,37330],[2.2,16.92,47690]
+    [.438,4.7,12400],[.456,5.56,15300],[.461,5.82,16150],
+    [.54,6.43,18635],[.608,6.96,20315],[.641,7.43,22000],[.768,8.30,25135],
+    [1,9.84,29404],[1.58,13.73,40076],
+    [1.638,14.35,41730],[2.2,18.20,52090]
   ];
   function convert(value,from,to){
     for(let i=1;i<track.length;i++){
@@ -45,7 +46,7 @@
   const progressAt=ms=>Math.min(end,convert(ms,2,0));
   let elapsed=0,firstFrame=0,booting=false,follow=false,ready=false;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const poses=[0,.04,.085,.15,.21,.304,.358,.417,.479,.507,.536,.575,.616,.68,.743,.793,.841,1];
+  const poses=[0,.04,.085,.15,.21,.304,.358,.417,.458,.479,.507,.536,.575,.616,.68,.743,.793,.841,1];
   if(end>1)for(const beat of [.09,.204,.332,.466,.598,.743,.856,1])poses.push(1+beat*(solve-1));
   if(end>solve)for(const beat of [.126,.225,.32,.415,.513,.625,.808,1])poses.push(solve+(end-solve)*beat);
   const map=Terrain.chart();
@@ -57,6 +58,7 @@
   }));
 
   const press=Opening.press({surface,pen,flock,pointer,signature,roman,word,point});
+  const half=HalfSecond(byId('half'),pen,pointer);
   const recall=Recall.chapter({pen,pointer,flock,invalidate,reduce,pause});
   const vault=Vault.chapter({pen,pointer,invalidate,reduce,pause});
   surface.hidden=true;
@@ -79,6 +81,7 @@
     const hidden=type.hidden;type.hidden=false;
     view.px=art.px;view.py=art.py;view.iw=art.w;
     press.arrange(view,art);
+    half.resize(view);
     recall.resize(view);vault.resize(view);
     type.hidden=hidden;
     invalidate();
@@ -205,12 +208,12 @@
   // The marquee starts at one corner and grows to meet the opposite tip.
   // Work in the plane of the metal, including perspective during the turn.
   function mount(p,pose) {
-    if(p<.43||p>.827)return;
+    if(p<.461||p>.827)return;
     const {w,h,dpr,mobile}=view;
     const blue='#4daaff',tip=mobile?13:17,unit=mobile?4:5.5;
     const plane=(u,v,z)=>Optics.project(pose,Math.atan2(v,u),Math.hypot(u,v),z);
     const front=pose.slideBarrel+.113,back=pose.slideBack-.051;
-    const approach=ease(.43,.465,p),select=ease(.468,.493,p);
+    const approach=ease(.461,.481,p),select=ease(.483,.496,p);
     const split=ease(.544,.566,p),leave=ease(.708,.741,p);
     const held=1-leave;
     const half=1.028;
@@ -259,7 +262,7 @@
       const fade=1-.66*ease(.586,.61,p)*(1-ease(.628,.661,p));
       const alpha=held*fade;
       const corner=plane(-half,half,front);
-      const arrive=ease(.442,.468,p);
+      const arrive=ease(.463,.483,p);
       let drag=corner;
       if(select>0){
         if(split>0){
@@ -294,7 +297,7 @@
         pen.globalAlpha=arrive;
         pointer(drag[0]+(1-arrive)*w*.25,drag[1]+(1-arrive)*h*.21,tip,-.1-pose.roll);
       }
-      click(corner,.465);click(drag,.493);
+      click(corner,.481);click(drag,.496);
 
       // As the carriage opens, the smaller teams take the moving fasteners.
       // Anchor each tip to a pin at its actual spin and depth.
@@ -388,7 +391,7 @@
       if(p<=.464)compose(p,pose);
     }
     if(p>.258&&fold<.62){
-      pose.macro=p<.432;
+      pose.macro=p<.429;
       if(!drawLens)setupLens();
       pose.roll+=.036*ease(.694,.746,p)*(1-ease(.757,.777,p));
       if(study>0)recall.split(pose,study);
@@ -396,6 +399,7 @@
       pose.ink=drawLens(view,pose);
       mount(p,pose);
     }
+    half.draw(p);
     map(view,tide,ease(.758,.899,p),1-ease(.094,.34,study));
     recall.render(study,water,pose,fold);
     vault.render(fold);
@@ -412,10 +416,10 @@
     project.style.opacity=reveal;
     project.inert=!live;
     dial.style.pointerEvents=live?'auto':'none';
-    header.style.opacity=1-ease(.301,.371,p)*(1-ease(.439,.474,p));
+    header.style.opacity=1-ease(.301,.371,p)*(1-ease(.424,.44,p));
     choices.style.opacity=1-ease(.004,.056,p);
     choices.inert=printing||p>.046;
-    footer.style.opacity=ease(7.38,8,elapsed)*(1-ease(.267,.366,p)*(1-ease(.446,.481,p)));
+    footer.style.opacity=ease(7.38,8,elapsed)*(1-ease(.267,.366,p)*(1-ease(.424,.44,p)));
     step.disabled=printing;
     word.classList.toggle('movable',!printing&&!active&&p<.001&&!reduce.matches);
     const state=printing?'Skip intro':active?'Pause':progress>end-.005?'Replay':progress>.003?'Resume':'Play';
@@ -596,7 +600,7 @@
     else if(booting){firstFrame=performance.now()-elapsed*1000;invalidate()}
   });
   reduce.addEventListener('change',()=>{if(reduce.matches)finishIntro();invalidate()});
-  const chapter=()=>location.hash==='#terrain'?1:location.hash==='#solvesideup'?Math.min(end,solve):
+  const chapter=()=>location.hash==='#half-second'?.458:location.hash==='#terrain'?1:location.hash==='#solvesideup'?Math.min(end,solve):
     location.hash==='#linkvault'?end:null;
   window.addEventListener('hashchange',()=>{
     if(!ready)return;
