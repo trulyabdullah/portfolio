@@ -36,7 +36,7 @@ const Optics = (() => {
   layout(location=2) in float material;
   uniform vec2 centre,scale;
   uniform float tilt,roll,spin,travel,unwind,thickness,fan;
-  uniform vec2 sockets;
+  uniform vec2 sockets,spindle;
   out vec3 n,world,object;
   flat out int kind;
   mat2 turn(float a){float co=cos(a),si=sin(a);return mat2(co,si,-si,co);}
@@ -55,7 +55,7 @@ const Optics = (() => {
       float hinge=fan*(.84+.06*cos(i*1.885));
       p.xy=turn(.62831853*i)*(vec2(.865,0.)+turn(-hinge)*blade);
       p.z=-.159+.004*i+.012*pos.y+fan*.055*t;
-    }else if(kind>=22){
+    }else if(kind>=22&&kind<=24){
       p.z=-.12+(pos.z+.12)*fan;
     }else if(kind==21){
       // Flexible printed circuit unwinds between the two moving sockets.
@@ -64,7 +64,7 @@ const Optics = (() => {
       float lift=.786+fan*b*(.39+.065*cos(6.28*t));
       p=vec3(lift*vec2(cos(a),sin(a)),mix(sockets.x,sockets.y,t)+.07*b*pos.y);
     }
-    p.xy=turn(spin)*p.xy;
+    p.xy=turn(spin)*p.xy+spindle;
     n.xy=turn(spin)*n.xy;
     // Cut the collar at six o'clock. Its neutral radius keeps its arc
     // length while the curvature falls all the way to zero.
@@ -150,7 +150,7 @@ const Optics = (() => {
     if(kind==1){ // satin silver
       v=.19+.34*diff+.68*spec+.34*wave+.16*glint+lathe;
     } else if(kind==2){ // blackened interior, thread grooves
-      v=.028+.063*diff+.13*spec+.025*sin(600.*object.z)+.025*glint;
+      v=.028+.063*diff+.13*spec+.025*sin(600.*object.z-a*3.)+.025*glint;
     } else if(kind==3){ // diamond-cut grip
       vec2 t=vec2(a*138./tau+object.z*18.,a*138./tau-object.z*18.);
       vec2 f=fract(t);
@@ -193,7 +193,12 @@ const Optics = (() => {
       float gl=reflection(R)*.4+fres+.05*band(R.x,-.88,.114);
       gl+=.39*band(dot(R,normalize(vec3(-.8,.55,-.1))),.6,.025)*smoothstep(0.,1.,-R.x);
       v=.78+.11*gl;
-      tint=vec3(.86,.94,1.);
+      // Two reflected lobes, displaced by curvature and angle of incidence.
+      float rim=band(r,.657,.018);
+      float film=band(R.x+.24*R.y,-.38,.096)*smoothstep(.1,.66,r);
+      gl+=.28*rim+.18*film;
+      tint=mix(vec3(.86,.94,1.),vec3(.46,.84,.88),film+rim*.67);
+      tint+=vec3(.16,.043,.08)*band(R.y,.55,.16);
       alpha=min(.66,gl+.014)*(.98-.73*opening);
     } else if(kind==8){ // retaining ring
       v=.12+.16*diff+.46*spec+.25*wave+.24*glint+lathe;
@@ -225,12 +230,35 @@ const Optics = (() => {
         tint=vec3(1.,.81,.49);
       }
       if(abs(p.y)>.93)v=.97;
+    } else if(kind==25){
+      // The die sits inside the ceramic package. Resolve the photosite
+      // matrix only when it is large enough to sample without moiré.
+      vec2 cell=object.xy*85.;
+      float detail=1.-smoothstep(.32,.88,length(fwidth(cell)));
+      vec2 s=fract(cell)-.5;
+      float trace=1.-smoothstep(.31,.48,max(abs(s.x),abs(s.y)));
+      float sheen=band(p.x-.42*p.y+world.x*.23,.46,.49);
+      float edge=band(p.x-.42*p.y+world.x*.23,.78,.05);
+      pigment=mix(vec3(.026,.05,.081),vec3(.16,.42,.44),sheen);
+      pigment+=vec3(.21,.07,.015)*edge+.089*spec;
+      pigment*=.86+detail*(trace-.5)*.49;
+      v=0.;
+    } else if(kind==26){
+      v=.043+.11*diff+.16*spec+.035*cos(p.y*237.);
+      tint=vec3(.78,.86,.89);
+    } else if(kind==27){
+      v=.27+.41*diff+.53*spec+.19*wave;
+      tint=vec3(1.,.66,.28);
+    } else if(kind==28){
+      v=.22+.35*diff+.41*spec+.11*cos(p.y*318.);
+      tint=vec3(1.,.44,.18);
     } else if(kind>=22){
       v=.09+.23*diff+.84*spec+.14*wave;
       if(kind==23)tint=vec3(1.,.79,.52);
       if(kind==24)v+=.13+.14*cos(object.z*513.);
     } else {v+=lathe;}
-    if(kind>=11)alpha=smoothstep(0.,.18,fan);
+    if(kind>=11&&kind<=24)alpha=smoothstep(0.,.18,fan);
+    if(kind>=25)alpha=smoothstep(.04,.3,fan);
     float grain=noise*(kind==7?.03:.046);
     color=vec4(max(vec3(0.),(v*ao*tint+pigment+grain)*glow),alpha*coverage);
   }`;
@@ -377,6 +405,91 @@ const Optics = (() => {
           {from:a-.058,length:.116,steps:7});
       }
     });
+    // Focus sleeve. A continuous raised thread wraps the dark inner tube.
+    // A second cut leaves three open slots for the bronze sliding shoes.
+    const sleeve=assembly(cut=>{
+      cut([[.807,.03],[.807,-.145,2],[.824,-.152,1],[.838,-.145,10],[.838,.03,2],
+        [.854,.041,1],[.853,.069,0],[.846,.077,1],[.814,.077,10],[.807,.07,1]]);
+      for(let k=0;k<3;k++){
+        const a=tau*k/3;
+        cut([[.819,-.141],[.819,-.295,2],[.844,-.295,1],[.852,-.285,1],[.852,-.208,10],
+          [.861,-.201,1],[.861,-.183,9],[.853,-.18,1],[.853,-.15,2]],
+          {from:a+.12,length:tau/3-.24,steps:52});
+        cut([[.799,-.231],[.799,-.25,9],[.864,-.25,9],[.864,-.211,1],[.813,-.211,9]],
+          {from:a-.095,length:.19,steps:9});
+        for(let j=-2;j<=2;j++){
+          const t=a+.19+j*.083;
+          cut([[0,.06],[.032,.06,2],[.028,.083,1],[.024,.091,9],[.013,.101,1],[0,.104,1]],
+            {x:.83*Math.cos(t),y:.83*Math.sin(t),steps:10});
+        }
+      }
+      const base=vertices.length/7;
+      for(let j=0;j<=480;j++){
+        const a=tau*j/120,c=Math.cos(a),s=Math.sin(a),z=.022-.036*j/120;
+        vertices.push(.838*c,.838*s,z,c,s,-.7,2,.861*c,.861*s,z-.008,c,s,.65,1,
+          .859*c,.859*s,z-.016,c,s,-.6,10);
+        if(j<480)for(let i=0;i<2;i++){
+          const v=base+3*j+i;
+          indices.push(v,v+1,v+4,v,v+4,v+3);
+        }
+      }
+    });
+    // One indexed draw for the package, connector, die and its bonding pads.
+    const sensor=assembly(cut=>{
+      function face(x,y,w,h,z,m,chamfer=0){
+        const a=w/2,b=h/2,c=chamfer;
+        const loop=c?[[a-c,b],[-a+c,b],[-a,b-c],[-a,c-b],[c-a,-b],[a-c,-b],[a,c-b],[a,b-c]]:
+          [[a,b],[-a,b],[-a,-b],[a,-b]];
+        const start=vertices.length/7;
+        for(const [u,v] of loop)vertices.push(x+u,y+v,z,0,0,1,m);
+        for(let j=2;j<loop.length;j++)indices.push(start,start+j-1,start+j);
+      }
+      face(0,0,1.826,1.43,-.035,26,.175);
+      face(0,0,1.8,1.42,-.015,9,.17);
+      face(0,0,1.777,1.398,0,26,.166);
+      face(0,0,1.562,1.087,.012,1,.057);
+      face(0,0,1.53,1.062,.018,2,.045);
+      face(0,0,1.463,.992,.022,27,.024);
+      face(0,0,1.432,.961,.028,25);
+      for(const side of [-1,1]){
+        for(let i=0;i<44;i++){
+          const u=(i-21.5)*.032;
+          face(u,side*.567,.013,.097,.036,27);
+          face(u,side*.522,.021,.033,.041,1);
+        }
+        for(let i=0;i<18;i++){
+          const v=(i-8.5)*.052;
+          face(side*.818,v,.088,.023,.032,i%3?27:1);
+        }
+        for(const end of [-1,1]){
+          const x=.792*side,y=.571*end;
+          cut([[0,.047],[.022,.047,2],[.026,.049,1],[.044,.049,9],[.052,.037,1],[.052,0,2]],
+            {x,y,steps:16});
+          face(x,y,.062,.008,.052,26);
+          for(let i=0;i<6;i++)face(side*(.31+.064*i),end*.651,.046,.054,.02,i%2?2:1);
+        }
+        face(0,side*.65,.48,.066,.032,2);
+        for(let j=0;j<12;j++)face((j-5.5)*.038,side*.65,.02,.044,.034,28);
+      }
+    });
+    // A 12-tooth pinion drives the 96 teeth on the iris cam. Its motor
+    // translates with the cam but the winding stays on the housing.
+    const actuator=assembly(cut=>{
+      cut([[0,-.116],[.034,-.116,1],[.034,-.008,2],[.113,-.008,10],[.129,.003,1],
+        [.129,.028,10],[.108,.028,9],[.108,.234,28],[.127,.234,1],[.127,.259,10],
+        [.116,.269,1],[.087,.269,2],[.069,.289,9],[.041,.289,1],[.04,.281,2],[0,.281,2]],
+        {steps:32});
+      for(let j=0;j<12;j++){
+        const z=.036+j*.016;
+        cut([[.107,z],[.114,z+.004,28],[.111,z+.012,28],[.107,z+.013,2]],{steps:24});
+      }
+    });
+    const pinion=assembly(cut=>{
+      cut([[.021,-.146],[.028,-.078,1],[.049,-.077,9],[.056,-.086,1],[.098,-.086,9],
+        [.098,-.137,9],[.021,-.146,2]],{steps:32});
+      for(let i=0;i<12;i++)cut([[.094,-.139],[.094,-.092,9],[.12,-.092,9],
+        [.125,-.1,1],[.125,-.132,1],[.094,-.139,9]],{from:i*tau/12,length:.245,steps:3});
+    });
     const attr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,attr);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
     const ids=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ids);
@@ -385,7 +498,8 @@ const Optics = (() => {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,i*12);
     }
-    return {rear,shutter,rim,glass,body,focus,cam,follower,spring,carrier,blades,flex,contacts,guides};
+    return {rear,shutter,rim,glass,body,focus,cam,follower,spring,carrier,blades,flex,contacts,guides,
+      sleeve,sensor,actuator,pinion};
   }
 
   function program(gl,vs,fs){
@@ -454,7 +568,7 @@ const Optics = (() => {
     const ink=ribbon(gl);
     const prog=program(gl,vertex,fragment);
     gl.useProgram(prog);
-    const u=Object.fromEntries('centre scale tilt roll spin travel opening glow blink resolution unwind thickness fan sockets'.split(' ').map(key=>[key,gl.getUniformLocation(prog,key)]));
+    const u=Object.fromEntries('centre scale tilt roll spin travel opening glow blink resolution unwind thickness fan sockets spindle'.split(' ').map(key=>[key,gl.getUniformLocation(prog,key)]));
     const parts=model(gl);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,engraving());gl.generateMipmap(gl.TEXTURE_2D);
@@ -493,9 +607,15 @@ const Optics = (() => {
       gl.uniform1f(u.fan,pose.fan||0);
       if(!(pose.fan>=.23))draw(parts.shutter,slideBack,pose.turnBack-aperture*.46);
       if(pose.fan>0){
+        draw(parts.sensor,pose.slideSensor,pose.turnSensor);
+        draw(parts.sleeve,pose.slideSleeve,pose.turnSleeve);
         gl.uniform2f(u.sockets,pose.slideCam-.09,pose.slideLock+.06);
         draw(parts.contacts,slideBack-.15*(1-pose.fan),0);
         draw(parts.guides,slideBarrel,pose.turnBarrel);
+        gl.uniform2f(u.spindle,pose.ax,pose.ay);
+        draw(parts.actuator,pose.slideCam,0);
+        draw(parts.pinion,pose.slideCam,-8*pose.turnCam);
+        gl.uniform2f(u.spindle,0,0);
         draw(parts.blades,pose.slideLeaves,pose.turnBack);
         draw(parts.flex,0,0);
       }
@@ -560,6 +680,20 @@ const Optics = (() => {
           g.rotate(-angle-slideBarrel*2.5);g.drawImage(marks,-1,-1,2,2);
         }
         g.restore();
+      }
+      if(pose.fan>0){
+        g.save();g.globalAlpha*=pose.fan;
+        g.rotate(-roll);g.translate(-pose.slideSensor*r*Math.sin(tilt),0);
+        g.scale(Math.cos(tilt)*r,r);g.rotate(-pose.turnSensor);
+        g.fillStyle='#24252a';g.fillRect(-.9,-.7,1.8,1.4);
+        g.strokeStyle='#b9905b';g.lineWidth=.02;g.strokeRect(-.9,-.7,1.8,1.4);
+        g.fillStyle='#15434c';g.fillRect(-.72,-.48,1.44,.96);
+        for(let i=-18;i<19;i++){
+          g.fillStyle='#d0a474';
+          for(const y of [-.62,.52])g.fillRect(.038*i,y,.017,.1);
+        }
+        g.restore();
+        ring(pose.slideSleeve,r*.86,.94);
       }
       ring(slideBack-.051,r*.86,Math.max(aperture*.755,(pose.fan||0)*.78));
       ring(pose.slideCam-.09,r*.942,.865);
@@ -637,6 +771,11 @@ const Optics = (() => {
     // cam movement opens the individual leaves while the glass is held.
     result.fan=ease(.558,.614,p)*(1-ease(.638,.693,p));
     result.slideLeaves=mix(result.slideBack,result.slideCam-.09,.46*result.fan);
+    const draw=ease(.564,.615,p)*(1-ease(.634,.695,p));
+    result.slideSensor=result.slideBack-.36-1.24*draw;
+    result.turnSensor=-.31*(1-draw);
+    result.slideSleeve=result.slideBarrel-.245-.251*result.fan;
+    result.turnSleeve=1.56*result.fan+result.turnBarrel;
     const start=opticsAt(view,.417,level);
     result.pickup=start.roll;
     if(p<.608){
@@ -658,6 +797,10 @@ const Optics = (() => {
     const {w,h,mobile}=view;
     const room=mobile?Math.min(w*.274,h*.219):Math.min(w*.185,h*.247);
     const wide=ease(.54,.6,p)*(1-ease(.649,.731,p));
+    result.x-=(mobile?.02:.054)*w*wide;
+    result.y+=(mobile?.066:0)*h*wide;
+    result.ax=1.045*Math.cos(1.22);
+    result.ay=1.045*Math.sin(1.22);
     const close=mobile?w*.251:Math.min(w*.249,h*.302);
     result.r=mix(result.r,room,wide);
     const rejoin=(mobile?ease(.637,.673,p):ease(.659,.699,p))*(1-ease(.711,.768,p));

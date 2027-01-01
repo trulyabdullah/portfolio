@@ -302,6 +302,16 @@
       // As the carriage opens, the smaller teams take the moving fasteners.
       // Anchor each tip to a pin at its actual spin and depth.
       if(pose.fan>0){
+        const sensor=plane(0,0,pose.slideSensor);
+        const pull=ease(.558,.576,p)*(1-ease(.657,.685,p));
+        for(const s of [-1,1]){
+          const a=pose.turnSensor+Math.atan2(s*.571,.792);
+          const screw=Optics.project(pose,a,Math.hypot(.792,.571),pose.slideSensor+.052);
+          handle(screw,pull*.72,true);
+          hold(screw,sensor,pull,.78);
+          const shoe=Optics.project(pose,pose.turnSleeve+s*tau/3,.86,pose.slideSleeve-.22);
+          hold(shoe,plane(0,0,pose.slideSleeve),pull,.68);
+        }
         const z=pose.slideBarrel-.12-.602*pose.fan;
         for(let j=0;j<3;j++){
           const a=j*tau/3+.31+pose.turnBarrel;
@@ -600,7 +610,8 @@
     else if(booting){firstFrame=performance.now()-elapsed*1000;invalidate()}
   });
   reduce.addEventListener('change',()=>{if(reduce.matches)finishIntro();invalidate()});
-  const chapter=()=>location.hash==='#half-second'?.458:location.hash==='#terrain'?1:location.hash==='#solvesideup'?Math.min(end,solve):
+  const chapter=()=>location.hash==='#half-second'?.458:location.hash==='#optics'?.621:
+    location.hash==='#terrain'?1:location.hash==='#solvesideup'?Math.min(end,solve):
     location.hash==='#linkvault'?end:null;
   window.addEventListener('hashchange',()=>{
     if(!ready)return;
